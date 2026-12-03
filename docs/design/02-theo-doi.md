@@ -12,6 +12,8 @@ Chuẩn hóa bản in và hồ sơ sau bảo vệ.
 
 Đối chiếu cơ sở lý thuyết và chuẩn hóa tài liệu tham khảo.
 
+Bản tích hợp sinh lại 47 mục tài liệu từ refs.bib. Nội dung khớp với danh mục đã lưu.
+
 ## LV-PB-MAU-01/3
 
 Bổ sung phụ lục kiểm chứng đại số trên dữ liệu mô phỏng.

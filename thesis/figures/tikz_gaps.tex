@@ -1,0 +1,35 @@
+% Hình 2.3: từ các họ phương pháp tới hạn chế chung và hướng khắc phục (vẽ bằng TikZ, chữ \small)
+\begin{tikzpicture}[font=\small, node distance=2.6mm,
+  fam/.style={draw=black!70, rounded corners=2pt, fill=blue!6, text width=4.5cm, align=left,
+              inner sep=3.5pt, minimum height=1.5cm, line width=0.5pt},
+  sol/.style={draw=black!70, rounded corners=2pt, fill=teal!9, text width=4.5cm, align=left,
+              inner sep=3.5pt, minimum height=1.5cm, line width=0.5pt},
+  arr/.style={->, >={Stealth[length=2mm]}, line width=0.6pt, draw=black!65}]
+  \node[fam] (f1) {\textbf{Tích chập 3D, \mbox{SlowFast}}\\Nhân và nhịp lấy mẫu cố định};
+  \node[fam, below=of f1] (f2) {\textbf{Video Transformer}\\Cửa sổ cục bộ hoặc chi phí tăng theo $T^2$};
+  \node[fam, below=of f2] (f3) {\textbf{Một giai đoạn, thời gian thực}\\Nhanh nhưng thiếu chi tiết và ngữ cảnh};
+  \node[fam, below=of f3] (f4) {\textbf{Từ vựng mở, không mẫu}\\Mở rộng tập lớp nhưng đánh giá theo giao thức khác};
+  \node[fam, below=of f4] (f5) {\textbf{Mamba cho video}\\Dài hạn hiệu quả, chưa tối ưu cho STAD theo người};
+
+  \node[draw=black!80, rounded corners=2pt, fill=orange!12, text width=4.5cm, align=left, inner sep=4pt,
+        line width=0.7pt, right=7mm of f3] (lim) {%
+    \centering\textbf{Hạn chế chung}\par\smallskip\raggedright
+    \begin{tabular}{@{}l@{\hspace{4pt}}p{3.75cm}@{}}
+      L1 & Dài hạn và ngắn hạn chưa được cân bằng\\[2pt]
+      L2 & Trường thời gian hoặc chi phí bị khóa\\[2pt]
+      L3 & Mất chi tiết nhỏ ở bản đồ đặc trưng cuối\\[2pt]
+      L4 & RoI của người thiếu ngữ cảnh\\[2pt]
+      L5 & Mất cân bằng lớp, ngưỡng chung
+    \end{tabular}};
+
+  \coordinate (cx) at ($(lim.east)+(7mm,0)$);
+  \foreach \a/\b/\n in {f1/f2/12, f2/f3/23, f3/f4/34, f4/f5/45}
+    \coordinate (m\n) at ($(\a)!0.5!(\b)$);
+  \node[sol, anchor=west] (c1) at (cx |- m12) {\textbf{C1. Hybrid FGTN-Mamba}\\(L1, L2) Bi-SSM, chú ý cục bộ và cổng};
+  \node[sol, anchor=west] (c2) at (cx |- m23) {\textbf{C2. Đa tỉ lệ}\\(L3) Tầng 3 và tầng 4 trước RoI};
+  \node[sol, anchor=west] (c3) at (cx |- m34) {\textbf{C3. ACRN}\\(L4) Ngữ cảnh lấy người làm trung tâm};
+  \node[sol, anchor=west] (c4) at (cx |- m45) {\textbf{C4. Mất mát hai cấp}\\(L5) Focal, trọng số lớp, ngưỡng theo lớp};
+
+  \foreach \f in {f1,f2,f3,f4,f5} \draw[arr] (\f.east) -- (lim.west);
+  \foreach \c in {c1,c2,c3,c4} \draw[arr] (lim.east) -- (\c.west);
+\end{tikzpicture}
