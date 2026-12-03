@@ -14,6 +14,8 @@ Chuẩn hóa bản in và hồ sơ sau bảo vệ.
 
 Bổ sung phụ lục kiểm chứng đại số trên dữ liệu mô phỏng.
 
+Đạt 5/5 kiểm tra cổng và 21/21 trường hợp mặt nạ. Mã mô hình chỉ thay đổi docstring.
+
 ## LV-PB-MAU-01/4
 
 Đồng bộ công thức, chi phí tính toán và sơ đồ FGTN.
