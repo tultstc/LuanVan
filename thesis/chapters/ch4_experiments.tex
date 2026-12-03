@@ -1,12 +1,14 @@
 \chapter{Dữ liệu và thiết kế thực nghiệm}
 \label{ch:experiments}
 
-Thực nghiệm của luận văn được tiến hành trên hai bộ dữ liệu, gồm bộ dữ liệu riêng của phân xưởng phục vụ trực tiếp bài toán ứng dụng và bộ dữ liệu công khai AVA~v2.2. Chương này mô tả hai bộ dữ liệu, cách chia dữ liệu, cấu hình huấn luyện, giao thức đánh giá, ma trận ablation và các mô hình so sánh.
+Thực nghiệm của luận văn được tiến hành trên hai bộ dữ liệu, gồm bộ dữ liệu riêng của phân xưởng phục vụ trực tiếp bài toán ứng dụng và bộ dữ liệu công khai AVA~v2.2. Chương này mô tả hai bộ dữ liệu, cách chia dữ liệu, cấu hình huấn luyện, giao thức đánh giá, ma trận thí nghiệm loại bỏ thành phần và các mô hình so sánh.
 
 \section{Bộ dữ liệu phân xưởng}
 \label{sec:factory-data}
 
-Bộ dữ liệu được thu từ hệ thống camera giám sát của phân xưởng và gán nhãn theo cấu trúc của AVA. Tại mỗi khung hình khóa, mỗi người có một hộp bao cùng một tập con của bốn nhãn hành vi (\cref{tab:factory-classes}) và một người có thể mang nhiều nhãn cùng lúc. Do có cùng cấu trúc với AVA nên bộ dữ liệu dùng chung pipeline đọc dữ liệu và bộ đánh giá frame-mAP@0,5 của MMAction2. Bộ dữ liệu có 24.614 lượt gán nhãn, gồm 19.691 lượt cho huấn luyện và 4.923 lượt cho kiểm tra với phân bố theo lớp được trình bày trong \cref{tab:factory-stats}.
+Bộ dữ liệu được thu từ hệ thống camera giám sát của một nhà máy thuộc tập đoàn hàng đầu thế giới chuyên nghiên cứu, phát triển và sản xuất các hệ thống an toàn ô tô như túi khí, dây an toàn và vô lăng. Dữ liệu gốc được ghi từ 12 camera đặt ở khu văn phòng và khu xưởng trong một tháng, mỗi camera có 30 video dài 24 giờ, tổng cộng 360 video với 8.640 giờ ghi hình. Video có độ phân giải Full HD ($1920 \times 1080$) với tốc độ khoảng 22--23 khung hình/giây. Mỗi video gốc được cắt thành các đoạn dài 3 giây bằng cửa sổ trượt với bước 1 khung hình nên các đoạn liền kề chồng lấn lên nhau.
+
+Nhãn được gán theo cấu trúc của AVA bằng công cụ X-AnyLabeling \cite{xanylabeling}. Việc gán nhãn do hai người thực hiện và hai người kiểm tra chéo kết quả của nhau; luận văn chưa tính chỉ số đồng thuận định lượng giữa hai người gán nhãn. Tại mỗi khung hình khóa, mỗi người có một hộp bao cùng một tập con của bốn nhãn hành vi (\cref{tab:factory-classes}) và một người có thể mang nhiều nhãn cùng lúc. Do có cùng cấu trúc với AVA nên bộ dữ liệu dùng chung quy trình đọc dữ liệu và bộ đánh giá frame-mAP@0,5 của MMAction2. Bộ dữ liệu có 24.614 lượt gán nhãn, gồm 19.691 lượt cho huấn luyện và 4.923 lượt cho kiểm tra với phân bố theo lớp được trình bày trong \cref{tab:factory-stats}.
 
 \begin{table}[H]
 \centering
@@ -19,7 +21,7 @@ Bộ dữ liệu được thu từ hệ thống camera giám sát của phân x�
 \path{sleep_on_table} & Dài hạn & Trạng thái gần như tĩnh, kéo dài nhiều giây; quan hệ đầu--thân với mặt bàn\\
 \path{feet_on_table} & Dài hạn & Tư thế bền vững; bàn chân và bề mặt đỡ\\
 \path{use_mobilephone} & Ngắn hạn & Vật thể nhỏ, dễ bị bàn tay che; pha đưa điện thoại lên diễn ra nhanh\\
-\path{dangerous_action} & Ngắn hạn & Thay đổi nhanh trong vài khung hình; phụ thuộc thiết bị xung quanh\\
+\path{dangerous_action} & Ngắn hạn & Cầm dao, vật sắc nhọn, súng hoặc sử dụng lửa trong khu vực cấm; vật thể nhỏ, thay đổi nhanh trong vài khung hình\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -44,26 +46,28 @@ Bộ dữ liệu được thu từ hệ thống camera giám sát của phân x�
 
 Trong tập huấn luyện, \path{use_mobilephone} chiếm khoảng 53,2\% còn \path{sleep_on_table} chỉ chiếm 3,4\%, tức là số nhãn của hai lớp chênh nhau khoảng 15,8 lần. Phân bố lớp giữa tập huấn luyện và tập kiểm tra tương đối ổn định nhưng điều này không thay thế được việc kiểm tra tính độc lập theo video hoặc camera. Các con số trên là số lượt gán nhãn hành vi chứ không phải số khung hình khóa hay số hộp người duy nhất vì một người có thể mang nhiều nhãn.
 
+Khi kiểm tra, hộp người được tạo bởi các bộ phát hiện YOLO12 \cite{tian2025yolo12} và YOLO26 \cite{ultralytics2026yolo26} chạy song song với mô hình nhận dạng hành vi và chỉ giữ lớp người. Các bộ phát hiện này dùng trọng số công bố sẵn và không được huấn luyện lại trên dữ liệu phân xưởng. Vai trò của nó tương đương bộ đề xuất của FAIR trong giao thức đánh giá AVA (\cref{sec:ava}).
+
 \section{Cách chia dữ liệu và phòng chống rò rỉ}
 \label{sec:splits}
 
 Luận văn dùng hai cách chia bộ dữ liệu phân xưởng:
 \begin{itemize}
-  \item \textbf{S1 (chia ngẫu nhiên)} chia ngẫu nhiên các mẫu vào tập huấn luyện và tập kiểm tra. Cách chia này cho phép so sánh các mô hình trong cùng điều kiện nhưng cùng một cảnh và cùng một người có thể xuất hiện ở cả tập huấn luyện lẫn tập kiểm tra nên kết quả có xu hướng lạc quan;
-  \item \textbf{S2 (chia theo camera)} giữ riêng hai camera chỉ để kiểm tra và dùng các camera còn lại để huấn luyện. Nhờ vậy, S2 tránh được rò rỉ cùng cảnh, cùng người và mô phỏng tình huống đưa hệ thống vào vận hành trên camera mới.
+  \item \textbf{S1 (chia ngẫu nhiên)} chia ngẫu nhiên 360 video gốc dài 24 giờ của cả 12 camera vào tập huấn luyện và tập kiểm tra, mỗi video gốc cùng toàn bộ các đoạn 3 giây cắt từ nó chỉ thuộc một tập. Nhờ vậy, các đoạn chồng lấn của cùng một video không nằm ở cả hai tập. Tuy nhiên, video của cùng một camera ở những ngày khác nhau vẫn có thể rơi vào cả hai tập nên cùng một cảnh và cùng một người có thể xuất hiện ở cả tập huấn luyện lẫn tập kiểm tra. Vì vậy, S1 phù hợp để so sánh các mô hình trong cùng điều kiện nhưng kết quả có xu hướng lạc quan;
+  \item \textbf{S2 (chia theo camera)} dùng video của 10 camera để huấn luyện và toàn bộ video của 2 camera còn lại để kiểm tra. Nhờ vậy, S2 tránh được rò rỉ cùng cảnh và mô phỏng tình huống đưa hệ thống vào vận hành trên camera mới.
 \end{itemize}
-Mọi cấu hình ablation đều được chạy trên cả hai cách chia và chênh lệch giữa S1 với S2 cho phép ước lượng mức phụ thuộc của từng thành phần vào cảnh đã thấy khi huấn luyện (\cref{sec:cross-camera}).
+Mọi cấu hình thí nghiệm đều được chạy trên cả hai cách chia và chênh lệch giữa S1 với S2 cho phép ước lượng mức phụ thuộc của từng thành phần vào cảnh đã thấy khi huấn luyện (\cref{sec:cross-camera}). Các số 19.691 và 4.923 trong \cref{tab:factory-stats} thuộc phân chia huấn luyện/kiểm tra của S1. Ở S2, tỷ lệ giữa các lớp tương đương S1 nên luận văn chỉ trình bày bảng phân bố của S1.
 
-Các số 19.691 và 4.923 trong \cref{tab:factory-stats} thuộc phân chia huấn luyện/kiểm tra của S1.
+Bộ dữ liệu chỉ được chia thành tập huấn luyện và tập kiểm tra, không có tập kiểm định riêng. Vì vậy, ngưỡng điểm được cố định ở 0,5 cho mọi lớp và không được tinh chỉnh (mAP không phụ thuộc ngưỡng) còn bản lưu mô hình (checkpoint) được báo cáo là bản lưu mô hình của epoch có mAP cao nhất trên tập kiểm tra. Quy tắc chọn bản lưu mô hình này áp dụng như nhau cho mọi cấu hình nên không ưu tiên riêng cấu hình nào khi so sánh tương đối nhưng có thể làm giá trị tuyệt đối của mAP lạc quan hơn so với khi chọn trên một tập kiểm định độc lập. Việc tách tập kiểm định để chọn bản lưu mô hình và ngưỡng theo lớp được để lại cho hướng phát triển.
 
-Rò rỉ dữ liệu xảy ra khi cùng một cảnh, cùng một người hoặc các khung hình gần nhau của cùng một video nằm ở cả tập huấn luyện lẫn tập kiểm tra. S2 loại bỏ rò rỉ theo cảnh bằng cách giữ riêng hai camera, đồng thời mọi siêu tham số và ngưỡng theo lớp đều được chọn mà không dùng tập kiểm tra. Để kiểm soát chặt hơn, cần duy trì bảng kê \code{video\_id}, \code{camera\_id}, \code{session\_id}, thời gian và checksum, kết hợp với băm cảm nhận hoặc embedding để phát hiện các đoạn gần trùng giữa các phần chia. Với AVA, phân chia train/val chính thức được tách theo video nhằm tránh dùng khung hình của cùng một phim ở cả hai phía.
+Rò rỉ dữ liệu xảy ra khi cùng một cảnh, cùng một người hoặc các khung hình gần nhau của cùng một video nằm ở cả tập huấn luyện lẫn tập kiểm tra. S2 loại bỏ rò rỉ theo cảnh bằng cách giữ riêng hai camera. Để kiểm soát chặt hơn, cần duy trì bảng kê \code{video\_id}, \code{camera\_id}, \code{session\_id}, thời gian và checksum, kết hợp với băm cảm nhận hoặc embedding để phát hiện các đoạn gần trùng giữa các phần chia. Với AVA, phân chia train/val chính thức được tách theo video nhằm tránh dùng khung hình của cùng một phim ở cả hai phía.
 
 \section{Bộ dữ liệu AVA v2.2}
 \label{sec:ava}
 
 AVA \cite{gu2018ava} gồm 430 video phim, mỗi video dài 15 phút (235 huấn luyện, 64 kiểm định, 131 kiểm tra). Mỗi giây có một khung hình khóa và tại đó mọi người đều được gán hộp bao cùng một hoặc nhiều nhãn trong 80 lớp hành động nguyên tử, trong số đó có 60 lớp được đánh giá. Theo giao thức chuẩn, frame-mAP@0,5 được tính trên tập val với hộp người lấy từ bộ đề xuất do FAIR công bố (recall 93,9\%) \cite{feichtenhofer2019slowfast,mmaction2}.
 
-\subsection{Pipeline dữ liệu theo cấu hình AVA}
+\section{Quy trình xử lý dữ liệu theo cấu hình AVA}
 \label{sec:ava-pipeline}
 
 Cấu hình AVA của luận văn (\path{projects/fgtn_ava/ava22_swin-tiny_fgtn_32x2x1-10e.py}) được xây dựng từ công thức SlowFast trên AVA~v2.2 của MMAction2 \cite{mmaction2} và giữ nguyên cách đọc dữ liệu của công thức này. Hậu tố \code{32x2x1} trong tên cấu hình cho biết mỗi mẫu là một đoạn gồm 32 khung hình lấy cách nhau 2 khung và mỗi khung hình khóa chỉ lấy một đoạn. Do video AVA được tách thành ảnh ở 30 khung hình/giây nên một đoạn phủ 64 khung hình gốc, tức khoảng 2,1 giây đặt đối xứng quanh khung hình khóa. Với kích thước patch $(2, 4, 4)$ của Video Swin-T, 32 khung hình đầu vào cho bản đồ đặc trưng có 16 bước thời gian và đây chính là độ dài chuỗi $T$ mà Hybrid FGTN-Mamba xử lý.
@@ -73,19 +77,19 @@ Khi huấn luyện, mỗi mẫu lần lượt đi qua các bước sau:
   \item \code{SampleAVAFrames} chọn chỉ số của 32 khung hình quanh khung hình khóa với bước 2;
   \item \code{RawFrameDecode} đọc các ảnh đã tách sẵn từ đĩa;
   \item \code{RandomRescale} đổi kích thước ảnh sao cho cạnh ngắn nhận một giá trị ngẫu nhiên trong khoảng từ 256 đến 320 điểm ảnh;
-  \item \code{RandomCrop} cắt ngẫu nhiên một vùng $256 \times 256$ và dịch hộp nhãn cùng proposal theo vùng cắt;
-  \item \code{Flip} lật ngang toàn bộ đoạn với xác suất 0,5, hộp nhãn và proposal được lật theo;
+  \item \code{RandomCrop} cắt ngẫu nhiên một vùng $256 \times 256$ và dịch hộp nhãn cùng vùng đề xuất theo vùng cắt;
+  \item \code{Flip} lật ngang toàn bộ đoạn với xác suất 0,5, hộp nhãn và vùng đề xuất được lật theo;
   \item \code{FormatShape} sắp xếp dữ liệu thành tensor $C \times T \times H \times W$ và bỏ chiều số đoạn vì mỗi khung hình khóa chỉ có một đoạn;
-  \item \code{PackActionInputs} đóng gói tensor ảnh cùng hộp nhãn, nhãn và proposal thành đầu vào của mô hình.
+  \item \code{PackActionInputs} đóng gói tensor ảnh cùng hộp nhãn, nhãn và vùng đề xuất thành đầu vào của mô hình.
 \end{enumerate}
 Ở pha kiểm định và kiểm tra, đoạn video được lấy với cùng độ dài và cùng bước nhưng ảnh chỉ được đổi kích thước để cạnh ngắn bằng 256 điểm ảnh (giữ nguyên tỷ lệ khung hình) và không bị cắt hay lật. Sau đó, bộ tiền xử lý \code{ActionDataPreprocessor} chuẩn hóa từng kênh màu theo trung bình và độ lệch chuẩn của ImageNet rồi gộp các mẫu thành lô dạng \code{NCTHW}. Các khung hình khóa thuộc danh sách loại trừ chính thức của AVA~v2.2 bị bỏ qua ở cả hai pha.
 
-Proposal của FAIR được dùng làm vùng người ở cả hai pha. Khi huấn luyện, một proposal được nhận nhãn của hộp nhãn thật nếu IoU giữa hai hộp đạt từ 0,9 trở lên, các hộp nhãn thật cũng được thêm vào tập proposal và mỗi đoạn lấy tối đa 32 vùng cho head phân loại. Bộ dữ liệu phân xưởng dùng chung cơ chế đọc chú thích theo định dạng AVA (\cref{sec:factory-data}) nhưng các phép tăng cường áp dụng cho bộ dữ liệu này là các phép được liệt kê trong \cref{tab:factory-config}.
+Vùng đề xuất của FAIR được dùng làm vùng người ở cả hai pha. Khi huấn luyện, một vùng đề xuất được nhận nhãn của hộp nhãn thật nếu IoU giữa hai hộp đạt từ 0,9 trở lên, các hộp nhãn thật cũng được thêm vào tập vùng đề xuất và mỗi đoạn lấy tối đa 32 vùng cho đầu phân loại. Bộ dữ liệu phân xưởng dùng chung cơ chế đọc chú thích theo định dạng AVA (\cref{sec:factory-data}) nhưng các phép tăng cường áp dụng cho bộ dữ liệu này là các phép được liệt kê trong \cref{tab:factory-config}.
 
 \section{Tiền xử lý và cấu hình huấn luyện}
 \label{sec:training-config}
 
-Trên bộ dữ liệu phân xưởng, mọi cấu hình trong một cặp ablation dùng chung backbone, pipeline dữ liệu, bộ tối ưu và lịch huấn luyện, mỗi cấu hình được chạy với 1 seed. Cấu hình huấn luyện chính được tóm tắt trong \cref{tab:factory-config}.
+Trên bộ dữ liệu phân xưởng, mọi cấu hình trong một cặp so sánh loại bỏ thành phần dùng chung mạng trích xuất đặc trưng, quy trình xử lý dữ liệu, bộ tối ưu và lịch huấn luyện, mỗi cấu hình được chạy với 1 hạt giống ngẫu nhiên. Cấu hình huấn luyện chính được tóm tắt trong \cref{tab:factory-config}.
 
 \begin{table}[htbp]
 \centering
@@ -97,45 +101,45 @@ Trên bộ dữ liệu phân xưởng, mọi cấu hình trong một cặp ablat
 \textbf{Hạng mục} & \textbf{Giá trị}\\
 \midrule
 Framework & MMAction2, MMDetection và MMEngine\\
-Tối ưu & AdamW; learning rate $10^{-4}$; weight decay 0,05\\
+Tối ưu & AdamW; tốc độ học (learning rate) $10^{-4}$; weight decay 0,05\\
 Lô / epoch & 4 mẫu/GPU; 20 epoch\\
-Lịch lr & Warm-up tuyến tính từ epoch 0 đến 5; cosine annealing từ epoch 5 đến 20\\
+Lịch lr & Khởi động (warm-up) tuyến tính từ epoch 0 đến 5; cosine annealing từ epoch 5 đến 20\\
 Độ chính xác và ổn định & AMP bật; dropout 0,5; cắt gradient với chuẩn tối đa 40\\
 Tăng cường dữ liệu & Scale, crop, flip ngẫu nhiên; blur, perspective, affine, color jitter và random erase\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection{Môi trường phần mềm}
+\section{Môi trường phần mềm}
 \label{sec:software}
 
-Mã nguồn của luận văn nằm trong thư mục \path{projects/fgtn_ava} và được tổ chức như một dự án mở rộng của MMAction2 \cite{mmaction2}. Các thành phần riêng của luận văn, gồm khối Hybrid FGTN-Mamba và head có focal loss với trọng số lớp, được đăng ký vào registry của OpenMMLab và nạp qua khóa \code{custom\_imports} trong tệp cấu hình nên không cần sửa mã nguồn của framework. Theo hướng dẫn cài đặt của dự án, môi trường phần mềm gồm:
+Mã nguồn của luận văn nằm trong thư mục \path{projects/fgtn_ava} và được tổ chức như một dự án mở rộng của MMAction2 \cite{mmaction2}. Các thành phần riêng của luận văn, gồm khối Hybrid FGTN-Mamba và đầu phân loại có focal loss với trọng số lớp, được đăng ký vào registry của OpenMMLab và nạp qua khóa \code{custom\_imports} trong tệp cấu hình nên không cần sửa mã nguồn của framework. Theo hướng dẫn cài đặt của dự án, môi trường phần mềm gồm:
 \begin{itemize}
   \item PyTorch \cite{paszke2019pytorch} làm nền tính toán tensor và vi phân tự động;
-  \item MMEngine \cite{mmengine} quản lý vòng lặp huấn luyện, kiểm định, bộ lập lịch learning rate và việc lưu checkpoint;
+  \item MMEngine \cite{mmengine} quản lý vòng lặp huấn luyện, kiểm định, bộ lập lịch tốc độ học và việc lưu bản lưu mô hình;
   \item MMCV bản đầy đủ với phiên bản từ 2.0.0 trở lên và thấp hơn 2.2.0, cần thiết vì phép RoIAlign được cài đặt trong phần mở rộng biên dịch sẵn của MMCV;
   \item MMDetection \cite{chen2019mmdetection} cung cấp khung \code{FastRCNN}, bộ gán nhãn và bộ lấy mẫu vùng quan tâm;
-  \item MMAction2 từ phiên bản 1.2.0 trở lên cung cấp backbone Video Swin, \code{AVARoIHead}, \code{ACRNHead}, bộ đọc dữ liệu AVA và bộ đánh giá \code{AVAMetric};
+  \item MMAction2 từ phiên bản 1.2.0 trở lên cung cấp mạng trích xuất đặc trưng Video Swin, \code{AVARoIHead}, \code{ACRNHead}, bộ đọc dữ liệu AVA và bộ đánh giá \code{AVAMetric};
   \item gói \code{causal-conv1d} cùng gói \code{mamba} lấy từ kho mã của Video Mamba Suite \cite{chen2024videomambasuite} cung cấp nhân CUDA cho phép quét chọn lọc hai chiều.
 \end{itemize}
-Các gói của OpenMMLab được cài qua công cụ \code{mim}. Khi thiếu gói \code{mamba-ssm}, khối neck tự chuyển sang phép quét viết bằng PyTorch thuần. Cách này cho kết quả đúng nhưng chậm hơn nhiều nên chỉ dùng để kiểm tra nhanh chứ không dùng để huấn luyện. Ngoài ra, dự án có tệp \path{selfcheck.py} chạy trên CPU mà không cần MMAction2 hay GPU để kiểm tra kích thước đầu ra của khối neck ở mọi chế độ nhánh, cả khi dùng một tầng lẫn hai tầng, đồng thời kiểm tra rằng hàm mất mát có trọng số trở về BCE thông thường khi tắt focal và trọng số lớp. Trong cấu hình AVA, mô hình được khởi tạo từ checkpoint Video Swin-T tiền huấn luyện trên Kinetics-400 do MMAction2 công bố.
+Các gói của OpenMMLab được cài qua công cụ \code{mim}. Khi thiếu gói \code{mamba-ssm}, khối trung gian tự chuyển sang phép quét viết bằng PyTorch thuần. Cách này cho kết quả đúng nhưng chậm hơn nhiều nên chỉ dùng để kiểm tra nhanh chứ không dùng để huấn luyện. Ngoài ra, dự án có tệp \path{selfcheck.py} chạy trên CPU mà không cần MMAction2 hay GPU để kiểm tra kích thước đầu ra của khối trung gian ở mọi chế độ nhánh, cả khi dùng một tầng lẫn hai tầng, đồng thời kiểm tra rằng hàm mất mát có trọng số trở về BCE thông thường khi tắt focal và trọng số lớp. Trong cấu hình AVA, mô hình được khởi tạo từ bản lưu mô hình Video Swin-T tiền huấn luyện trên Kinetics-400 do MMAction2 công bố.
 
 \section{Giao thức đánh giá}
 \label{sec:protocol}
 
 \begin{enumerate}
-  \item mỗi cặp so sánh chỉ thay đổi đúng một yếu tố còn dữ liệu, cách chia, proposal, tăng cường dữ liệu, bộ tối ưu, số epoch và bộ đánh giá được giữ nguyên;
-  \item mỗi cấu hình chạy 1 seed; mAP được báo cáo riêng theo cách chia S1 và S2; không tính được độ lệch chuẩn giữa các seed từ các lượt chạy này;
+  \item mỗi cặp so sánh chỉ thay đổi đúng một yếu tố còn dữ liệu, cách chia, vùng đề xuất, tăng cường dữ liệu, bộ tối ưu, số epoch và bộ đánh giá được giữ nguyên;
+  \item mỗi cấu hình chạy 1 hạt giống ngẫu nhiên; mAP được báo cáo riêng theo cách chia S1 và S2; không tính được độ lệch chuẩn giữa các hạt giống ngẫu nhiên từ các lượt chạy này;
   \item bên cạnh mAP, luận văn báo cáo Precision và Recall tại ngưỡng 0,5, tốc độ xử lý và bộ nhớ GPU;
   % Tạm bỏ theo slide bảo vệ (09/11/2026): chưa có kết quả với hộp nhãn thật.
   % \item Với pipeline dựa trên proposal, chạy thêm cấu hình dùng hộp nhãn thật làm cận trên để tách lỗi định vị khỏi lỗi phân loại.
-  \item so sánh với các mô hình có kiến trúc khác phản ánh hiệu năng của toàn pipeline còn đóng góp của temporal neck chỉ được kết luận từ các cặp ablation trong cùng pipeline. Số liệu công bố của STAR, OV-STAD và ST-CLIP chỉ được dùng để định vị khoảng hiệu năng.
+  \item so sánh với các mô hình có kiến trúc khác phản ánh hiệu năng của toàn quy trình xử lý còn đóng góp của khối mô hình hóa thời gian chỉ được kết luận từ các cặp so sánh loại bỏ thành phần trong cùng quy trình xử lý. Số liệu công bố của STAR, OV-STAD và ST-CLIP chỉ được dùng để định vị khoảng hiệu năng.
 \end{enumerate}
 
-\subsection{Cách tính các độ đo trên bộ dữ liệu phân xưởng}
+\section{Cách tính các độ đo trên bộ dữ liệu phân xưởng}
 \label{sec:metric-calc}
 
-Định nghĩa chung của frame-mAP đã được nêu ở \cref{sec:metric} và nền tảng của pipeline phát hiện hai giai đoạn được trình bày ở \cref{ch:related}. Mục này cụ thể hóa cách tính các độ đo trên bộ dữ liệu phân xưởng. Mức độ trùng khớp giữa hộp dự đoán $\hat b$ và hộp nhãn thật $b$ được đo bằng tỷ lệ giao trên hợp (Intersection over Union, IoU)
+Định nghĩa chung của frame-mAP đã được nêu ở \cref{sec:metric} và nền tảng của quy trình phát hiện hai giai đoạn được trình bày ở \cref{ch:related}. Mục này cụ thể hóa cách tính các độ đo trên bộ dữ liệu phân xưởng. Mức độ trùng khớp giữa hộp dự đoán $\hat b$ và hộp nhãn thật $b$ được đo bằng tỷ lệ giao trên hợp (Intersection over Union, IoU)
 \begin{equation}
 \mathrm{IoU}(\hat b, b) = \frac{|\hat b \cap b|}{|\hat b \cup b|},
 \label{eq:iou-factory}
@@ -160,43 +164,43 @@ Khác với AP vốn tổng hợp trên mọi ngưỡng điểm, Precision và R
 \mathrm{Recall}_c = \frac{\mathrm{TP}_c}{\mathrm{TP}_c + \mathrm{FN}_c}.
 \label{eq:prec-rec}
 \end{equation}
-Cần phân biệt ngưỡng 0,5 áp lên điểm của lớp với ngưỡng IoU 0,5 dùng để ghép hộp. Precision thấp đồng nghĩa với nhiều báo động giả còn Recall thấp đồng nghĩa với nhiều hành vi bị bỏ sót. Vì vậy, hai chỉ số này được dùng để diễn giải hành vi của hệ cảnh báo trong \cref{tab:operating}, nơi luận văn báo cáo một cặp giá trị chung cho cả bốn lớp.
+Cần phân biệt ngưỡng 0,5 áp lên điểm của lớp với ngưỡng IoU 0,5 dùng để ghép hộp. Precision thấp đồng nghĩa với nhiều báo động giả còn Recall thấp đồng nghĩa với nhiều hành vi bị bỏ sót. Vì vậy, hai chỉ số này được dùng để diễn giải hành vi của hệ cảnh báo trong \cref{tab:operating}, nơi luận văn báo cáo trung bình vĩ mô (macro) của hai chỉ số trên bốn lớp, tức tính Precision và Recall riêng cho từng lớp theo \cref{eq:prec-rec} rồi lấy trung bình cộng với trọng số bằng nhau. Với dữ liệu mất cân bằng, trung bình vĩ mô không bị lớp đông mẫu như \path{use_mobilephone} chi phối như trung bình vi mô.
 
-\section{Ma trận ablation}
+\section{Ma trận thí nghiệm loại bỏ thành phần}
 \label{sec:ablation}
 
 \Cref{tab:ablation} liệt kê chín cấu hình dùng để tách đóng góp của từng thành phần còn cách thực hiện từng cấu hình trong mã nguồn được nêu ở \cref{sec:gate}.
 
 \begin{table}[htbp]
 \centering
-\caption{Ma trận ablation (cột ``Trạng thái'' tính đến thời điểm nộp luận văn)}
+\caption{Ma trận thí nghiệm loại bỏ thành phần (cột ``Trạng thái'' tính đến thời điểm nộp luận văn)}
 \label{tab:ablation}
 \small
 \begin{tabularx}{\textwidth}{lXXl}
 \toprule
 \textbf{Mã} & \textbf{Cấu hình} & \textbf{Mục đích} & \textbf{Trạng thái}\\
 \midrule
-A0 & Video Swin-T tầng 4, không neck & Baseline tối thiểu (RQ1) & S1, S2\\
-A1 & A0 + temporal MHSA toàn cục & So sánh toán tử tại cùng vị trí (RQ1) & S1, S2\\
+A0 & Video Swin-T tầng 4, không có khối trung gian & Baseline tối thiểu (RQ1) & S1, S2\\
+A1 & A0 + MHSA toàn cục theo thời gian & So sánh toán tử tại cùng vị trí (RQ1) & S1, S2\\
 A2 & A0 + SSM một chiều & Vai trò của quét một chiều (RQ2) & S1, S2\\
 A3 & A0 + Bi-SSM & Nhánh dài hạn đứng riêng (RQ2) & S1, S2\\
 A4 & A0 + W-MHSA cục bộ ($W = 5$) & Nhánh ngắn hạn đứng riêng (RQ2) & S1, S2\\
 A5 & Bi-SSM + W-MHSA, cộng trực tiếp & Hai nhánh, không có cổng (RQ2) & S1, S2\\
 A6 & Hybrid FGTN-Mamba có cổng sigmoid (tầng 4) & Mô hình đề xuất cốt lõi (RQ1--RQ2) & S1, S2\\
 A7 & A6 trên tầng 3 + tầng 4 & Đóng góp của đa tỉ lệ (RQ3) & S1, S2\\
-A8 & A7 + ACRN (pipeline đầy đủ) & Đóng góp của ngữ cảnh actor--cảnh (RQ4) & S1, S2\\
+A8 & A7 + ACRN (quy trình đầy đủ) & Đóng góp của ngữ cảnh người--cảnh (RQ4) & S1, S2\\
 % Tạm bỏ A9 khỏi bản in; giữ cấu hình để có thể khôi phục.
 % A9 & A8 với BCE / focal / trọng số lớp / focal + trọng số & Đóng góp của hàm mất mát (RQ4) & Chưa có\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Cặp A0 $\rightarrow$ A1 trả lời câu hỏi có cần neck hay không còn cặp A1 $\rightarrow$ A6 cho biết một neck tiêu chuẩn đặt ở cùng vị trí đã đủ hay chưa. Các cấu hình A2, A3 và A4 thử từng nhánh riêng lẻ, trong đó cặp A2 $\rightarrow$ A3 cho biết quét ngược (dùng các khung hình sau khung hình khóa) có giá trị hay không còn A3 và A4 lần lượt là nhánh dài hạn và nhánh ngắn hạn khi đứng một mình. A5 và A6 cùng có hai nhánh và chỉ khác nhau ở chỗ cộng với tỷ lệ cố định 0,5/0,5 hay dùng cổng sigmoid nên chênh lệch giữa hai cấu hình này chính là đóng góp của cổng. Cuối cùng, cặp A6 $\rightarrow$ A7 đo đóng góp của đa tỉ lệ và cặp A7 $\rightarrow$ A8 đo đóng góp của ACRN.
+Cặp A0 $\rightarrow$ A1 trả lời câu hỏi có cần khối trung gian hay không còn cặp A1 $\rightarrow$ A6 cho biết một khối trung gian tiêu chuẩn đặt ở cùng vị trí đã đủ hay chưa. Các cấu hình A2, A3 và A4 thử từng nhánh riêng lẻ, trong đó cặp A2 $\rightarrow$ A3 cho biết quét ngược (dùng các khung hình sau khung hình khóa) có giá trị hay không còn A3 và A4 lần lượt là nhánh dài hạn và nhánh ngắn hạn khi đứng một mình. A5 và A6 cùng có hai nhánh và chỉ khác nhau ở chỗ cộng với tỷ lệ cố định 0,5/0,5 hay dùng cổng sigmoid nên chênh lệch giữa hai cấu hình này chính là đóng góp của cổng. Cuối cùng, cặp A6 $\rightarrow$ A7 đo đóng góp của đa tỉ lệ và cặp A7 $\rightarrow$ A8 đo đóng góp của ACRN.
 
 \section{Các mô hình so sánh}
 \label{sec:baselines}
 
-Trên bộ dữ liệu phân xưởng, pipeline đề xuất được so sánh với năm mô hình (\cref{tab:main-results}), gồm SlowFast-R50 \cite{feichtenhofer2019slowfast} là baseline hai giai đoạn kinh điển với backbone tích chập 3D hai luồng; YOWOv2-Nano \cite{yang2023yowov2} là phiên bản nhỏ nhất của pipeline one-stage thời gian thực YOWOv2; EfficientViT3D-b1 và FastViT3D-SA12 là biến thể 3D của các backbone hiệu quả EfficientViT-B1 \cite{cai2023efficientvit} và FastViT-SA12 \cite{vasu2023fastvit}; cuối cùng là chính pipeline đề xuất khi bỏ ACRN.
+Trên bộ dữ liệu phân xưởng, quy trình đề xuất được so sánh với năm mô hình (\cref{tab:main-results}), gồm SlowFast-R50 \cite{feichtenhofer2019slowfast} là baseline hai giai đoạn kinh điển với mạng trích xuất đặc trưng tích chập 3D hai luồng; YOWOv2-Nano \cite{yang2023yowov2} là phiên bản nhỏ nhất của quy trình xử lý one-stage thời gian thực YOWOv2; EfficientViT3D-b1 và FastViT3D-SA12 là biến thể 3D của các mạng trích xuất đặc trưng hiệu quả EfficientViT-B1 \cite{cai2023efficientvit} và FastViT-SA12 \cite{vasu2023fastvit}; cuối cùng là chính quy trình đề xuất khi bỏ ACRN.
 
 % Bỏ mục 4.8 khỏi bản in theo yêu cầu; giữ nội dung để có thể khôi phục.
 % \section{Tiêu chí chấp nhận cải tiến}
@@ -207,4 +211,4 @@ Trên bộ dữ liệu phân xưởng, pipeline đề xuất được so sánh v
 \section*{Kết luận chương 4}
 \addcontentsline{toc}{section}{Kết luận chương 4}
 
-Chương này đã mô tả bộ dữ liệu phân xưởng với bốn hành vi mục tiêu, hai cách chia dữ liệu S1 (ngẫu nhiên) và S2 (theo camera), bộ dữ liệu AVA~v2.2 cùng với cấu hình huấn luyện, giao thức đánh giá, ma trận ablation gồm chín cấu hình và năm mô hình so sánh. Bên cạnh đó, chương đã nêu môi trường phần mềm, pipeline dữ liệu theo cấu hình AVA và cách tính IoU, AP, mAP, Precision và Recall trên bộ dữ liệu phân xưởng. \Cref{ch:results} tiếp theo sẽ trình bày kết quả thực nghiệm và thảo luận về đóng góp của từng thành phần.
+Chương này đã mô tả bộ dữ liệu phân xưởng với bốn hành vi mục tiêu, hai cách chia dữ liệu S1 (ngẫu nhiên) và S2 (theo camera), bộ dữ liệu AVA~v2.2 cùng với cấu hình huấn luyện, giao thức đánh giá, ma trận thí nghiệm loại bỏ thành phần gồm chín cấu hình và năm mô hình so sánh. Bên cạnh đó, chương đã nêu môi trường phần mềm, quy trình xử lý dữ liệu theo cấu hình AVA và cách tính IoU, AP, mAP, Precision và Recall trên bộ dữ liệu phân xưởng. \Cref{ch:results} tiếp theo sẽ trình bày kết quả thực nghiệm và thảo luận về đóng góp của từng thành phần.
