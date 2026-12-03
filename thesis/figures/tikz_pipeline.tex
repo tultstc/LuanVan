@@ -1,0 +1,31 @@
+% Hình 3.1: quy trình phát hiện đầy đủ (vẽ bằng TikZ, chữ \small, không thu nhỏ)
+\begin{tikzpicture}[font=\small, >={Stealth[length=2mm]},
+  blk/.style={draw=black!80, rounded corners=2pt, align=center, inner sep=4pt,
+              minimum height=1.15cm, line width=0.6pt},
+  arr/.style={->, line width=0.7pt}]
+  \node[blk, fill=blue!7, minimum width=2.4cm, minimum height=3.3cm] (swin)
+    {Video\\Swin-T\\[3pt]tiền huấn\\luyện\\K400};
+  \node[blk, fill=orange!14, minimum width=4.1cm, anchor=west] (h3)
+    at ($(swin.east)+(2.5cm,0.95cm)$) {Hybrid FGTN-Mamba\\tham số riêng tầng 3};
+  \node[blk, fill=orange!14, minimum width=4.1cm, anchor=west] (h4)
+    at ($(swin.east)+(2.5cm,-0.95cm)$) {Hybrid FGTN-Mamba\\tham số riêng tầng 4};
+  \draw[arr] ($(swin.east)+(0,0.95cm)$) --
+    node[above] {tầng 3} node[below] {$C{=}384$, $\tfrac{1}{16}$} (h3.west);
+  \draw[arr] ($(swin.east)+(0,-0.95cm)$) --
+    node[above] {tầng 4} node[below] {$C{=}768$, $\tfrac{1}{32}$} (h4.west);
+  \coordinate (mid) at ($(h3.east)!0.5!(h4.east)$);
+  \node[blk, fill=green!10, minimum width=3.1cm, anchor=west] (roi) at ($(mid)+(0.9cm,0)$)
+    {RoIAlign 3D\\đa tỉ lệ\\nối kênh $384{+}768$};
+  \draw[arr] (h3.east) -- ++(4.5mm,0) |- ($(roi.west)+(0,3mm)$);
+  \draw[arr] (h4.east) -- ++(4.5mm,0) |- ($(roi.west)+(0,-3mm)$);
+  \node[blk, fill=gray!8, above=7mm of roi] (prop) {Vùng đề xuất người\\(YOLO hoặc FAIR)};
+  \draw[arr] (prop) -- (roi);
+  % hàng dưới: đi từ phải sang trái
+  \node[blk, fill=green!10, minimum width=3.1cm, below=1.1cm of roi] (acrn) {ACRN\\quan hệ người--cảnh};
+  \node[blk, fill=magenta!8, minimum width=3.4cm, left=9mm of acrn] (head) {Đầu phân loại\\sigmoid đa nhãn};
+  \node[blk, fill=gray!8, minimum width=4.6cm, left=9mm of head] (alert)
+    {Ngưỡng theo lớp và quy tắc\\theo vệt theo dõi $\Rightarrow$ cảnh báo};
+  \draw[arr] (roi) -- (acrn);
+  \draw[arr] (acrn) -- (head);
+  \draw[arr] (head) -- (alert);
+\end{tikzpicture}
