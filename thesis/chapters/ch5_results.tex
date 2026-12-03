@@ -1,12 +1,12 @@
 \chapter{Kết quả và thảo luận}
 \label{ch:results}
 
-Chương này trình bày kết quả của pipeline đề xuất trên bộ dữ liệu phân xưởng và AVA~v2.2, đồng thời phân tích đóng góp của từng thành phần qua các thí nghiệm ablation trên hai cách chia dữ liệu. Kết quả được thảo luận theo chất lượng phát hiện, khả năng tổng quát hóa và chi phí tính toán còn các công trình đã công bố được dùng làm mốc tham chiếu tại \cref{sec:reference}.
+Chương này trình bày kết quả của quy trình đề xuất trên bộ dữ liệu phân xưởng và AVA~v2.2, đồng thời phân tích đóng góp của từng thành phần qua các thí nghiệm loại bỏ thành phần trên hai cách chia dữ liệu. Kết quả được thảo luận theo chất lượng phát hiện, khả năng tổng quát hóa và chi phí tính toán còn các công trình đã công bố được dùng làm mốc tham chiếu tại \cref{sec:reference}.
 
 \section{Kết quả chính trên bộ dữ liệu phân xưởng}
 \label{sec:main-results}
 
-\Cref{tab:main-results} so sánh pipeline đầy đủ với các mô hình khác trên cách chia ngẫu nhiên S1. Pipeline đề xuất đạt 89,83\% mAP, cao hơn mô hình mạnh nhất còn lại là FastViT3D-SA12 5,17 điểm và cao hơn EfficientViT3D-b1 10,07 điểm còn khoảng cách với YOWOv2-Nano (31,28 điểm) và SlowFast-R50 (60,56 điểm) lớn hơn nhiều. Khi bỏ ACRN, pipeline chỉ còn 83,60\%, nghĩa là ACRN đóng góp 6,23 điểm trong cặp lượt chạy này. Cấu hình không có ACRN tương ứng với A7. \Cref{tab:ablation-results} ghi A7 và A8 trên S1 lần lượt đạt 83,71\% và 89,60\%.
+\Cref{tab:main-results} so sánh quy trình đầy đủ với các mô hình khác trên cách chia ngẫu nhiên S1. Quy trình đề xuất đạt 89,83\% mAP, cao hơn mô hình mạnh nhất còn lại là FastViT3D-SA12 5,17 điểm và cao hơn EfficientViT3D-b1 10,07 điểm còn khoảng cách với YOWOv2-Nano (31,28 điểm) và SlowFast-R50 (60,56 điểm) lớn hơn nhiều. Khi bỏ ACRN, quy trình xử lý chỉ còn 83,60\%, nghĩa là ACRN đóng góp 6,23 điểm. Hai cấu hình này chính là A7 và A8 trong \cref{tab:ablation-results}.
 
 \begin{table}[htbp]
 \centering
@@ -14,7 +14,7 @@ Chương này trình bày kết quả của pipeline đề xuất trên bộ d�
 \label{tab:main-results}
 \begin{tabularx}{\textwidth}{Xrr}
 \toprule
-\textbf{Mô hình} & \textbf{mAP (\%)} & \textbf{So với pipeline đầy đủ}\\
+\textbf{Mô hình} & \textbf{mAP (\%)} & \textbf{So với quy trình đầy đủ}\\
 \midrule
 SlowFast-R50 \cite{feichtenhofer2019slowfast} & 29,27 & $-60{,}56$\\
 YOWOv2-Nano \cite{yang2023yowov2} & 58,55 & $-31{,}28$\\
@@ -26,46 +26,46 @@ FastViT3D-SA12 \cite{vasu2023fastvit} & 84,66 & $-5{,}17$\\
 \end{tabularx}
 \end{table}
 
-Về chỉ số vận hành (\cref{tab:operating}), Precision và Recall tại ngưỡng 0,5 cùng bằng 81,82\%, nghĩa là tại điểm vận hành này, xét ở mức từng người và từng khung hình khóa, khoảng 18\% dự đoán dương là sai và khoảng 18\% hành vi thật bị bỏ sót. Ngưỡng theo lớp và logic theo track (\cref{sec:loss,sec:inference}) cho phép dịch chuyển điểm vận hành theo yêu cầu nghiệp vụ, chẳng hạn ưu tiên recall với \path{dangerous_action}. Tốc độ trên 20 khung hình/giây với khoảng 10~GB bộ nhớ GPU cho thấy tiềm năng xử lý theo thời gian thực (M6).
+Về chỉ số vận hành (\cref{tab:operating}), Precision và Recall tại ngưỡng 0,5, tính riêng cho từng lớp rồi lấy trung bình vĩ mô trên bốn lớp (\cref{sec:protocol}), cùng bằng 81,82\%. Nghĩa là tại điểm vận hành này, xét ở mức từng người và từng khung hình khóa, trung bình mỗi lớp có khoảng 18\% dự đoán dương là sai và khoảng 18\% hành vi thật bị bỏ sót. Ngưỡng theo lớp và quy tắc theo vệt theo dõi (\cref{sec:loss,sec:inference}) cho phép dịch chuyển điểm vận hành theo yêu cầu nghiệp vụ, chẳng hạn ưu tiên recall với \path{dangerous_action}. Tốc độ trên 20 khung hình/giây với khoảng 10~GB bộ nhớ GPU cho thấy tiềm năng xử lý theo thời gian thực (M6).
 
 \begin{table}[htbp]
 \centering
-\caption[Chỉ số vận hành của pipeline đầy đủ]{Chỉ số vận hành của pipeline đầy đủ trên bộ dữ liệu phân xưởng}
+\caption[Chỉ số vận hành của quy trình đầy đủ]{Chỉ số vận hành của quy trình đầy đủ trên bộ dữ liệu phân xưởng}
 \label{tab:operating}
 \begin{tabularx}{\textwidth}{lX}
 \toprule
 \textbf{Chỉ số} & \textbf{Giá trị}\\
 \midrule
 mAP & 89,83\%\\
-Precision / Recall tại ngưỡng 0,5 & 81,82\% / 81,82\%\\
+Precision / Recall tại ngưỡng 0,5 (trung bình vĩ mô trên bốn lớp) & 81,82\% / 81,82\%\\
 Tốc độ xử lý; bộ nhớ GPU & Trên 20 khung hình/giây; khoảng 10~GB\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\section{Ablation: đóng góp của từng thành phần}
+\section{Đóng góp của từng thành phần qua thí nghiệm loại bỏ}
 \label{sec:ablation-results}
 
-\Cref{tab:ablation-results} và \cref{fig:ablation} trình bày mAP của chín cấu hình A0--A8 (\cref{tab:ablation}) trên hai cách chia S1 (ngẫu nhiên) và S2 (giữ riêng hai camera để kiểm tra), mỗi giá trị tương ứng với một seed cho từng cấu hình trên mỗi cách chia.
+\Cref{tab:ablation-results} và \cref{fig:ablation} trình bày mAP của chín cấu hình A0--A8 (\cref{tab:ablation}) trên hai cách chia S1 (ngẫu nhiên) và S2 (giữ riêng hai camera để kiểm tra), mỗi giá trị tương ứng với một hạt giống ngẫu nhiên cho từng cấu hình trên mỗi cách chia.
 
 \begin{table}[H]
 \centering
-\caption[Kết quả ablation trên bộ dữ liệu phân xưởng]{Kết quả ablation trên bộ dữ liệu phân xưởng (mAP, \%, 1 seed). $\Delta$: chênh lệch so với cấu hình tham chiếu của cặp so sánh (A1, A2, A4 so với A0; A3 so với A2; A5 so với A3; A6 so với A5; A7 so với A6; A8 so với A7)}
+\caption[Kết quả thí nghiệm loại bỏ thành phần trên bộ dữ liệu phân xưởng]{Kết quả thí nghiệm loại bỏ thành phần trên bộ dữ liệu phân xưởng (mAP, \%, 1 hạt giống ngẫu nhiên). TS: số tham số của khối trung gian (triệu), chưa tính mạng trích xuất đặc trưng, đầu phân loại và ACRN. $\Delta$: chênh lệch so với cấu hình tham chiếu của cặp so sánh (A1, A2, A4 so với A0; A3 so với A2; A5 so với A3; A6 so với A5; A7 so với A6; A8 so với A7)}
 \label{tab:ablation-results}
 \small
-\begin{tabularx}{\textwidth}{lXrrrrr}
+\begin{tabularx}{\textwidth}{lXrrrrrr}
 \toprule
-\textbf{Mã} & \textbf{Cấu hình} & \textbf{S1} & \textbf{S2} & \textbf{$\Delta$S1} & \textbf{$\Delta$S2} & \textbf{S1 $-$ S2}\\
+\textbf{Mã} & \textbf{Cấu hình} & \textbf{TS} & \textbf{S1} & \textbf{S2} & \textbf{$\Delta$S1} & \textbf{$\Delta$S2} & \textbf{S1 $-$ S2}\\
 \midrule
-A0 & Tầng 4, không neck & 72,45 & 64,40 & --- & --- & 8,05\\
-A1 & + MHSA toàn cục & 75,62 & 67,83 & $+3{,}17$ & $+3{,}43$ & 7,79\\
-A2 & + SSM một chiều & 75,31 & 67,80 & $+2{,}86$ & $+3{,}40$ & 7,51\\
-A3 & + Bi-SSM & 77,04 & 69,38 & $+1{,}73$ & $+1{,}58$ & 7,66\\
-A4 & + W-MHSA cục bộ & 76,27 & 68,30 & $+3{,}82$ & $+3{,}90$ & 7,97\\
-A5 & Hai nhánh, cộng trực tiếp & 78,10 & 70,40 & $+1{,}06$ & $+1{,}02$ & 7,70\\
-A6 & Hybrid có cổng (tầng 4) & 79,86 & 72,25 & $+1{,}76$ & $+1{,}85$ & 7,61\\
-A7 & A6 trên tầng 3 + 4 & 83,71 & 74,25 & $+3{,}85$ & $+2{,}00$ & 9,46\\
-A8 & A7 + ACRN & \textbf{89,60} & \textbf{78,15} & $+5{,}89$ & $+3{,}90$ & 11,45\\
+A0 & Tầng 4, không có khối trung gian & 0 & 72,45 & 64,40 & --- & --- & 8,05\\
+A1 & + MHSA toàn cục & 4,73 & 75,62 & 67,83 & $+3{,}17$ & $+3{,}43$ & 7,79\\
+A2 & + SSM một chiều & 7,54 & 75,31 & 67,80 & $+2{,}86$ & $+3{,}40$ & 7,51\\
+A3 & + Bi-SSM & 8,01 & 77,04 & 69,38 & $+1{,}73$ & $+1{,}58$ & 7,66\\
+A4 & + W-MHSA cục bộ & 4,73 & 76,27 & 68,30 & $+3{,}82$ & $+3{,}90$ & 7,97\\
+A5 & Hai nhánh, cộng trực tiếp & 12,73 & 78,10 & 70,40 & $+1{,}06$ & $+1{,}02$ & 7,70\\
+A6 & Hybrid có cổng (tầng 4) & 13,91 & 79,86 & 72,25 & $+1{,}76$ & $+1{,}85$ & 7,61\\
+A7 & A6 trên tầng 3 + 4 & 17,48 & 83,60 & 74,25 & $+3{,}74$ & $+2{,}00$ & 9,35\\
+A8 & A7 + ACRN & 17,48 & \textbf{89,83} & \textbf{78,15} & $+6{,}23$ & $+3{,}90$ & 11,68\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -77,15 +77,15 @@ A8 & A7 + ACRN & \textbf{89,60} & \textbf{78,15} & $+5{,}89$ & $+3{,}90$ & 11,45
   scale only axis, width=0.64\textwidth, height=7.2cm,
   xmin=60, xmax=93, ymin=-0.6, ymax=8.6, y dir=reverse,
   xtick={60,65,...,90}, ytick={0,...,8},
-  yticklabels={{A0 · không neck},{A1 · MHSA toàn cục},{A2 · SSM một chiều},{A3 · Bi-SSM},{A4 · W-MHSA cục bộ},{A5 · hai nhánh, cộng},{A6 · Hybrid có cổng},{A7 · + đa tỉ lệ},{A8 · + ACRN}},
+  yticklabels={{A0 · không có khối trung gian},{A1 · MHSA toàn cục},{A2 · SSM một chiều},{A3 · Bi-SSM},{A4 · W-MHSA cục bộ},{A5 · hai nhánh, cộng},{A6 · Hybrid có cổng},{A7 · + đa tỉ lệ},{A8 · + ACRN}},
   xlabel={mAP (\%), 1 seed},
   axis x line*=bottom, axis y line*=left,
   axis line style={draw=vzaxis, line width=0.5pt},
   xtick style={draw=vzaxis}, ytick style={draw=none},
   xmajorgrids, major grid style={draw=vzgrid, line width=0.4pt},
-  tick label style={font=\footnotesize, text=vzinktwo},
-  label style={font=\footnotesize, text=vzinktwo},
-  legend style={draw=none, fill=none, font=\footnotesize, text=vzink,
+  tick label style={font=\small, text=vzinktwo},
+  label style={font=\small, text=vzinktwo},
+  legend style={draw=none, fill=none, font=\small, text=vzink,
                 at={(0.5,1.02)}, anchor=south, legend columns=2,
                 /tikz/every even column/.append style={column sep=1.5em}},
   legend cell align=left,
@@ -99,30 +99,31 @@ A8 & A7 + ACRN & \textbf{89,60} & \textbf{78,15} & $+5{,}89$ & $+3{,}90$ & 11,45
   \draw[vzaxis, line width=1.4pt] (axis cs:68.30,4) -- (axis cs:76.27,4);
   \draw[vzaxis, line width=1.4pt] (axis cs:70.40,5) -- (axis cs:78.10,5);
   \draw[vzaxis, line width=1.4pt] (axis cs:72.25,6) -- (axis cs:79.86,6);
-  \draw[vzaxis, line width=1.4pt] (axis cs:74.25,7) -- (axis cs:83.71,7);
-  \draw[vzaxis, line width=1.4pt] (axis cs:78.15,8) -- (axis cs:89.60,8);
+  \draw[vzaxis, line width=1.4pt] (axis cs:74.25,7) -- (axis cs:83.60,7);
+  \draw[vzaxis, line width=1.4pt] (axis cs:78.15,8) -- (axis cs:89.83,8);
   \addplot[only marks, mark=*, mark size=3.2pt,
            mark options={fill=vzSone, draw=white, line width=0.8pt}]
-    coordinates {(72.45,0) (75.62,1) (75.31,2) (77.04,3) (76.27,4) (78.10,5) (79.86,6) (83.71,7) (89.60,8)};
+    coordinates {(72.45,0) (75.62,1) (75.31,2) (77.04,3) (76.27,4) (78.10,5) (79.86,6) (83.60,7) (89.83,8)};
   \addlegendentry{S1 --- chia ngẫu nhiên}
   \addplot[only marks, mark=*, mark size=3.2pt,
            mark options={fill=vzStwo, draw=white, line width=0.8pt}]
     coordinates {(64.40,0) (67.83,1) (67.80,2) (69.38,3) (68.30,4) (70.40,5) (72.25,6) (74.25,7) (78.15,8)};
   \addlegendentry{S2 --- giữ riêng hai camera}
   % nhãn giá trị chỉ ở hai đầu của chuỗi (A0 và A8)
-  \node[anchor=west, font=\footnotesize, text=vzink, xshift=4pt] at (axis cs:72.45,0) {72,45};
-  \node[anchor=east, font=\footnotesize, text=vzink, xshift=-4pt] at (axis cs:64.40,0) {64,40};
-  \node[anchor=west, font=\footnotesize, text=vzink, xshift=4pt] at (axis cs:89.60,8) {89,60};
-  \node[anchor=east, font=\footnotesize, text=vzink, xshift=-4pt] at (axis cs:78.15,8) {78,15};
+  \node[anchor=west, font=\small, text=vzink, xshift=4pt] at (axis cs:72.45,0) {72,45};
+  \node[anchor=east, font=\small, text=vzink, xshift=-4pt] at (axis cs:64.40,0) {64,40};
+  \node[anchor=west, font=\small, text=vzink, xshift=4pt] at (axis cs:89.83,8) {89,83};
+  \node[anchor=east, font=\small, text=vzink, xshift=-4pt] at (axis cs:78.15,8) {78,15};
 \end{axis}
 \end{tikzpicture}
-\caption[Ablation trên hai cách chia dữ liệu]{mAP của chín cấu hình ablation trên hai cách chia dữ liệu (1 seed). Đoạn nối giữa hai điểm của mỗi cấu hình là mức giảm khi chuyển từ cách chia ngẫu nhiên (S1) sang camera chưa thấy khi huấn luyện (S2).}
+\caption[Thí nghiệm loại bỏ thành phần trên hai cách chia dữ liệu]{mAP của chín cấu hình thí nghiệm trên hai cách chia dữ liệu (1 hạt giống ngẫu nhiên). Đoạn nối giữa hai điểm của mỗi cấu hình là mức giảm khi chuyển từ cách chia ngẫu nhiên (S1) sang camera chưa thấy khi huấn luyện (S2).}
 \label{fig:ablation}
+\nguonhinh{tác giả, số liệu lấy từ \cref{tab:ablation-results}}
 \end{figure}
 
-\subsection{Có cần temporal neck và neck tiêu chuẩn đã đủ chưa (RQ1)}
+\subsection{Có cần khối mô hình hóa thời gian và khối trung gian tiêu chuẩn đã đủ chưa (RQ1)}
 
-Việc thêm temporal MHSA toàn cục tại vị trí hậu-backbone, tiền-RoI (A0 $\rightarrow$ A1) làm mAP tăng 3,17 điểm trên S1 và 3,43 điểm trên S2. Như vậy, mô hình hóa trục thời gian trước khi cắt vùng người là cần thiết, ngay cả khi bên trong Video Swin đã có attention không--thời gian. Tuy nhiên, neck tiêu chuẩn vẫn chưa đủ vì ở cùng vị trí, Hybrid FGTN-Mamba (A6) cao hơn A1 4,24 điểm trên S1 và 4,42 điểm trên S2 còn so với khi không dùng neck thì mức tăng là 7,41 và 7,85 điểm.
+Việc thêm MHSA toàn cục theo thời gian tại vị trí sau mạng trích xuất đặc trưng, trước RoI (A0 $\rightarrow$ A1) làm mAP tăng 3,17 điểm trên S1 và 3,43 điểm trên S2. Như vậy, mô hình hóa trục thời gian trước khi cắt vùng người là cần thiết, ngay cả khi bên trong Video Swin đã có cơ chế chú ý không--thời gian. Tuy nhiên, khối trung gian tiêu chuẩn vẫn chưa đủ vì ở cùng vị trí, Hybrid FGTN-Mamba (A6) cao hơn A1 4,24 điểm trên S1 và 4,42 điểm trên S2 còn so với khi không dùng khối trung gian thì mức tăng là 7,41 và 7,85 điểm.
 
 \subsection{Vai trò của từng nhánh, hướng quét và cổng (RQ2)}
 
@@ -134,28 +135,30 @@ Việc thêm temporal MHSA toàn cục tại vị trí hậu-backbone, tiền-Ro
 \end{itemize}
 Chuỗi tăng A2 $\rightarrow$ A3 $\rightarrow$ A5 $\rightarrow$ A6 lặp lại theo cùng thứ tự trên cả S1 và S2.
 
+\textbf{Dung lượng mô hình.} Một phần mức tăng ở trên có thể đến từ việc tăng số tham số chứ không chỉ từ thiết kế. Cột TS của \cref{tab:ablation-results} được tính từ cấu trúc khối theo \cref{eq:params-block}, trong đó A1 dùng cùng mô-đun chú ý với A4 nhưng không giới hạn cửa sổ còn A2 dùng một chiều quét với cùng siêu tham số của nhánh Bi-SSM. Hai cặp so sánh có dung lượng gần như bằng nhau cho thấy thiết kế có đóng góp riêng. Thứ nhất, A1 và A4 có cùng 4,73 triệu tham số và chỉ khác nhau ở phạm vi chú ý, vậy mà A4 cao hơn A1 0,65 điểm (S1) và 0,47 điểm (S2), tức thiên lệch cục bộ có ích chứ không phải do thêm tham số. Thứ hai, A6 chỉ có thêm 1,18 triệu tham số của hai lớp cổng so với A5 (khoảng 9\%) nhưng cao hơn A5 1,76 điểm (S1) và 1,85 điểm (S2). Ngược lại, so sánh A6 với A1 vẫn lẫn yếu tố dung lượng vì A6 có số tham số gần gấp ba A1 nên mức chênh 4,24 / 4,42 điểm giữa hai cấu hình cần được hiểu là đóng góp chung của thiết kế và dung lượng.
+
 \subsection{Đặc trưng đa tỉ lệ và ACRN (RQ3, RQ4)}
 
-Khi áp dụng Hybrid FGTN-Mamba trên cả tầng 3 và tầng 4 (A6 $\rightarrow$ A7), mAP tăng 3,85 điểm trên S1 và 2,00 điểm trên S2, xác nhận vai trò của độ phân giải cao hơn đối với các tín hiệu nhỏ như điện thoại, bàn tay hay bàn chân (L3). Việc thêm ACRN (A7 $\rightarrow$ A8) đem lại mức tăng lớn nhất là 5,89 và 3,90 điểm, phù hợp với việc các hành vi mục tiêu phụ thuộc vào quan hệ giữa người với bàn, ghế và thiết bị (L4). Tính từ A0 đến A8, tổng mức tăng là 17,15 điểm (S1) và 13,75 điểm (S2).
+Khi áp dụng Hybrid FGTN-Mamba trên cả tầng 3 và tầng 4 (A6 $\rightarrow$ A7), mAP tăng 3,74 điểm trên S1 và 2,00 điểm trên S2, xác nhận vai trò của độ phân giải cao hơn đối với các tín hiệu nhỏ như điện thoại, bàn tay hay bàn chân (L3). Việc thêm ACRN (A7 $\rightarrow$ A8) đem lại mức tăng lớn nhất là 6,23 và 3,90 điểm, phù hợp với việc các hành vi mục tiêu phụ thuộc vào quan hệ giữa người với bàn, ghế và thiết bị (L4). Tính từ A0 đến A8, tổng mức tăng là 17,38 điểm (S1) và 13,75 điểm (S2).
 
 \section{Tổng quát hóa sang camera mới}
 \label{sec:cross-camera}
 
-Với mọi cấu hình, mAP trên S2 đều thấp hơn trên S1 (cột cuối của \cref{tab:ablation-results}). Ở các cấu hình A0--A6, khoảng cách này ổn định ở mức 7,5--8,1 điểm (khoảng 10\% giá trị tương đối), tức temporal neck không làm mô hình phụ thuộc nhiều hơn vào những cảnh đã thấy. Khoảng cách tăng lên 9,46 điểm ở A7 và 11,45 điểm ở A8, cho thấy một phần mức tăng của đa tỉ lệ và ACRN trên S1 đến từ các tín hiệu gắn với cảnh hoặc camera cụ thể. Điều này cũng dễ hiểu với ACRN vì thành phần này học trực tiếp bố cục cảnh. Dù vậy, hai thành phần này vẫn cải thiện rõ trên S2 và thứ tự giữa chín cấu hình được giữ nguyên.
+Với mọi cấu hình, mAP trên S2 đều thấp hơn trên S1 (cột cuối của \cref{tab:ablation-results}). Ở các cấu hình A0--A6, khoảng cách này ổn định ở mức 7,5--8,1 điểm (khoảng 10\% giá trị tương đối), tức khối mô hình hóa thời gian không làm mô hình phụ thuộc nhiều hơn vào những cảnh đã thấy. Khoảng cách tăng lên 9,35 điểm ở A7 và 11,68 điểm ở A8, cho thấy một phần mức tăng của đa tỉ lệ và ACRN trên S1 đến từ các tín hiệu gắn với cảnh hoặc camera cụ thể. Điều này cũng dễ hiểu với ACRN vì thành phần này học trực tiếp bố cục cảnh. Dù vậy, hai thành phần này vẫn cải thiện rõ trên S2 và thứ tự giữa chín cấu hình được giữ nguyên.
 
 \section{Kết quả trên AVA v2.2}
 \label{sec:ava-results}
 
 \label{sec:ava-record}
 
-Trên AVA~v2.2 trong thiết lập closed-set, pipeline gồm Video Swin-Tiny kết hợp Hybrid FGTN-Mamba đa tỉ lệ và ACRN đạt 38,1 mAP (\cref{tab:reference}). Kết quả này bổ sung một đánh giá trên dữ liệu công khai cho các thực nghiệm trên dữ liệu phân xưởng và cho thấy pipeline có khả năng mô hình hóa hành động trong những cảnh đa dạng hơn phạm vi ứng dụng ban đầu.
+Trên AVA~v2.2 trong thiết lập tập nhãn đóng, quy trình xử lý gồm Video Swin-Tiny kết hợp Hybrid FGTN-Mamba đa tỉ lệ và ACRN đạt 38,1 mAP (\cref{tab:reference}). Kết quả này bổ sung một đánh giá trên dữ liệu công khai cho các thực nghiệm trên dữ liệu phân xưởng và cho thấy quy trình xử lý có khả năng mô hình hóa hành động trong những cảnh đa dạng hơn phạm vi ứng dụng ban đầu.
 
-So với mốc 39,2 mAP của STAR/L \cite{gritsenko2024star}, kết quả của pipeline thấp hơn 1,1 điểm. Tuy nhiên, STAR/L dùng tiền huấn luyện CLIP $\rightarrow$ Kinetics-700 với đầu vào 320~px, trong khi các phương pháp trong bảng còn khác nhau về backbone, dữ liệu tiền huấn luyện và giao thức đánh giá. Vì vậy, khoảng cách này được dùng để định vị mức hiệu năng của pipeline còn đóng góp riêng của Hybrid FGTN-Mamba, đa tỉ lệ và ACRN được đánh giá qua các cặp ablation trên dữ liệu phân xưởng (\cref{sec:ablation-results}). Kết quả tổng hợp trên AVA chưa cho phép định lượng riêng mức tăng của từng thành phần trên bộ dữ liệu này.
+So với mốc 39,2 mAP của STAR/L \cite{gritsenko2024star}, kết quả của quy trình xử lý thấp hơn 1,1 điểm. Tuy nhiên, STAR/L dùng tiền huấn luyện CLIP $\rightarrow$ Kinetics-700 với đầu vào 320~px, trong khi các phương pháp trong bảng còn khác nhau về mạng trích xuất đặc trưng, dữ liệu tiền huấn luyện và giao thức đánh giá. Vì vậy, khoảng cách này được dùng để định vị mức hiệu năng của quy trình xử lý còn đóng góp riêng của Hybrid FGTN-Mamba, đa tỉ lệ và ACRN được đánh giá qua các cặp so sánh loại bỏ thành phần trên dữ liệu phân xưởng (\cref{sec:ablation-results}). Kết quả tổng hợp trên AVA chưa cho phép định lượng riêng mức tăng của từng thành phần trên bộ dữ liệu này.
 
 \section{Mốc tham chiếu trên AVA}
 \label{sec:reference}
 
-\Cref{tab:reference} đặt kết quả 38,1 mAP của pipeline đầy đủ bên cạnh các mốc đã công bố trên AVA của những phương pháp được nêu ở \cref{ch:related}. Các nhóm closed-set, open-vocabulary và zero-shot khác nhau cả về phạm vi lớp lẫn điều kiện đánh giá nên kết quả cần được đọc theo từng giao thức.
+\Cref{tab:reference} đặt kết quả 38,1 mAP của quy trình đầy đủ bên cạnh các mốc đã công bố trên AVA của những phương pháp được nêu ở \cref{ch:related}. Các nhóm tập nhãn đóng, open-vocabulary và zero-shot khác nhau cả về phạm vi lớp lẫn điều kiện đánh giá nên kết quả cần được đọc theo từng giao thức.
 
 \begin{table}[H]
 \centering
@@ -166,14 +169,14 @@ So với mốc 39,2 mAP của STAR/L \cite{gritsenko2024star}, kết quả của
 \toprule
 \textbf{Phương pháp} & \textbf{Giao thức} & \textbf{mAP (\%)} & \textbf{Ghi chú}\\
 \midrule
-A* ngoại tuyến \cite{kim2024astar} & AVA v2.2, closed-set & 27,7 & SlowFast-R101-NL, Kinetics-600\\
+A* ngoại tuyến \cite{kim2024astar} & AVA v2.2, tập nhãn đóng & 27,7 & SlowFast-R101-NL, Kinetics-600\\
 STAR/CSN-152 \cite{gritsenko2024star} & AVA, end-to-end & 31,4 & IG65M $\to$ K400\\
 STAR/B \cite{gritsenko2024star} & AVA, end-to-end & 30,0 & IN21K $\to$ K400\\
 STAR/L \cite{gritsenko2024star} & AVA, end-to-end & 39,2 & CLIP $\to$ K700; 320 px\\
 OV-STAD \cite{wu2024ovstad} & OV-AVA (base / novel / all) & 27,8 / 16,6 / 25,0 & Open-vocabulary\\
 ST-CLIP \cite{huang2025stclip} & ZS-AVA (trung bình; với hộp thật) & 9,01 / 11,76 & Zero-shot\\
 \midrule
-Hybrid FGTN-Mamba đa tỉ lệ + ACRN (đề xuất) & AVA v2.2, closed-set & \textbf{38,1} & Video Swin-Tiny\\
+Hybrid FGTN-Mamba đa tỉ lệ + ACRN (đề xuất) & AVA v2.2, tập nhãn đóng & \textbf{38,1} & Video Swin-Tiny\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -192,7 +195,7 @@ Hybrid FGTN-Mamba đa tỉ lệ + ACRN (đề xuất) & AVA v2.2, closed-set & \
 \toprule
 \textbf{Mô hình} & \textbf{Cấu hình}\\
 \midrule
-A0 & Video Swin-T tầng 4, không neck\\
+A0 & Video Swin-T tầng 4, không có khối trung gian\\
 A5 & Bi-SSM + W-MHSA, cộng trực tiếp 0,5 / 0,5, tầng 4 (repo: \code{A5\_hybrid})\\
 A8 & Đa tỉ lệ tầng 3 + 4 + ACRN + focal loss\\
 \bottomrule
@@ -201,7 +204,7 @@ A8 & Đa tỉ lệ tầng 3 + 4 + ACRN + focal loss\\
 
 Quy trình suy luận gồm bốn bước: (i) bộ phát hiện người chạy cứ 8 khung hình một lần; (ii) với mỗi khung hình khóa, lấy đoạn 32 khung hình với bước 2 quanh khung khóa rồi đổi kích thước về $384 \times 256$; (iii) mô hình hành vi chạy bằng PyTorch trên GPU với kernel selective scan CUDA của Mamba; (iv) xuất nhãn hành vi kèm điểm cho từng người.
 
-Đầu vào là video ghép từ các clip thuộc tập kiểm tra của một phép chia theo video, gồm các tình huống dùng điện thoại, gác chân lên bàn và đánh nhau mà cả ba mô hình đều chưa thấy khi huấn luyện. Phần minh họa cho thấy pipeline chạy được đầu--cuối trên video, từ phát hiện người tới nhãn hành vi, nhưng không thay thế số liệu định lượng trong \cref{tab:main-results,tab:ablation-results}. \Cref{fig:demo} trình bày cùng một khung hình qua ba mô hình.
+Đầu vào là video ghép từ các clip thuộc tập kiểm tra của một phép chia theo video, gồm các tình huống dùng điện thoại, gác chân lên bàn và đánh nhau mà cả ba mô hình đều chưa thấy khi huấn luyện. Phần minh họa cho thấy quy trình xử lý chạy được đầu--cuối trên video, từ phát hiện người tới nhãn hành vi nhưng không thay thế số liệu định lượng trong \cref{tab:main-results,tab:ablation-results}. \Cref{fig:demo} trình bày cùng một khung hình qua ba mô hình.
 
 \begin{figure}[H]
 \centering
@@ -224,7 +227,7 @@ Quy trình suy luận gồm bốn bước: (i) bộ phát hiện người chạy
 \label{fig:demo}
 \end{figure}
 
-\Cref{fig:demo-grid} đối chiếu thêm ba cấu hình A0, A8 và A5 trên cùng ba tình huống phát hiện hành động gồm hành vi đánh nhau, gác chân lên bàn và sử dụng điện thoại.
+\Cref{fig:demo-grid} đối chiếu thêm ba cấu hình A0, A8 và A5 trên cùng ba tình huống phát hiện hành động gồm hành vi đánh nhau, gác chân lên bàn và sử dụng điện thoại. Tên nhãn hiển thị trong hình là tên dùng khi chạy minh họa, trong đó \code{fight} (đánh nhau) thuộc lớp \path{dangerous_action} còn \path{foot_on_table} tương ứng với lớp \path{feet_on_table} của bộ dữ liệu.
 
 \begin{figure}[H]
 \centering
@@ -244,18 +247,14 @@ Quy trình suy luận gồm bốn bước: (i) bộ phát hiện người chạy
 \section{Trả lời câu hỏi nghiên cứu}
 \label{sec:rq-answers}
 
-\textbf{RQ1} --- Temporal neck là cần thiết vì ngay cả MHSA toàn cục tại vị trí hậu-backbone, tiền-RoI cũng làm tăng mAP ($+3{,}17$ / $+3{,}43$ điểm trên S1 / S2) nhưng Hybrid FGTN-Mamba còn cao hơn neck tiêu chuẩn đó 4,24 / 4,42 điểm. \textbf{RQ2} --- Quét hai chiều có ích ($+1{,}73$ / $+1{,}58$), hai nhánh bổ sung cho nhau ($+1{,}06$ / $+1{,}02$ so với Bi-SSM đứng riêng) và cổng sigmoid đóng góp thêm 1,76 / 1,85 điểm. \textbf{RQ3} --- Đa tỉ lệ cải thiện 3,85 / 2,00 điểm. \textbf{RQ4} --- ACRN cải thiện 5,89 / 3,90 điểm. \textbf{RQ5} --- Mới trả lời được một phần. Mọi thành phần vẫn có ích trên camera chưa thấy khi huấn luyện, dù mAP của pipeline đầy đủ giảm từ 89,60\% xuống 78,15\%. Trên AVA~v2.2 trong thiết lập closed-set, pipeline đạt 38,1 mAP. Tuy vậy, kết quả trên camera mới vẫn cho thấy sự phụ thuộc vào miền dữ liệu còn AVA chưa có ablation riêng để định lượng đóng góp của từng thành phần.
+\textbf{RQ1} --- Khối mô hình hóa thời gian là cần thiết vì ngay cả MHSA toàn cục tại vị trí sau mạng trích xuất đặc trưng, trước RoI cũng làm tăng mAP ($+3{,}17$ / $+3{,}43$ điểm trên S1 / S2) nhưng Hybrid FGTN-Mamba còn cao hơn khối trung gian tiêu chuẩn đó 4,24 / 4,42 điểm. \textbf{RQ2} --- Quét hai chiều có ích ($+1{,}73$ / $+1{,}58$), hai nhánh bổ sung cho nhau ($+1{,}06$ / $+1{,}02$ so với Bi-SSM đứng riêng) và cổng sigmoid đóng góp thêm 1,76 / 1,85 điểm. \textbf{RQ3} --- Đa tỉ lệ cải thiện 3,74 / 2,00 điểm. \textbf{RQ4} --- ACRN cải thiện 6,23 / 3,90 điểm. \textbf{RQ5} --- Mới trả lời được một phần. Mọi thành phần vẫn có ích trên camera chưa thấy khi huấn luyện, dù mAP của quy trình đầy đủ giảm từ 89,83\% xuống 78,15\%. Trên AVA~v2.2 trong thiết lập tập nhãn đóng, quy trình xử lý đạt 38,1 mAP. Tuy vậy, kết quả trên camera mới vẫn cho thấy sự phụ thuộc vào miền dữ liệu còn AVA chưa có thí nghiệm loại bỏ thành phần riêng để định lượng đóng góp của từng thành phần.
 
 \section{Hạn chế của nghiên cứu}
 \label{sec:limitations}
 
-\begin{itemize}
-  \item \emph{Dữ liệu và tổng quát hóa}: bộ dữ liệu phân xưởng có số camera hạn chế và mAP của pipeline đầy đủ giảm 11,45 điểm khi chuyển sang camera mới;
-  \item \emph{Thực nghiệm trên AVA}: kết quả của pipeline đầy đủ chưa kèm ablation riêng cho từng thành phần trên AVA;
-  \item \emph{Khoảng cách tới triển khai}: độ trễ đầu--cuối (gồm bộ phát hiện người và bộ đệm nhìn trước của quét hai chiều) chưa được đo và pipeline vẫn phụ thuộc vào person proposal cũng như thiết lập closed-set.
-\end{itemize}
+Các kết quả trong chương này cần được đọc cùng năm hạn chế chính của nghiên cứu: khả năng tổng quát hóa sang camera mới (mAP giảm 11,68 điểm từ S1 sang S2), thiết kế đánh giá với 1 hạt giống ngẫu nhiên và không có tập kiểm định riêng, dữ liệu mất cân bằng và chưa có chỉ số đồng thuận gán nhãn, sự phụ thuộc vào bộ phát hiện người cùng thiết lập tập nhãn đóng và độ trễ cảnh báo chưa được đo. Nguyên nhân, mức độ ảnh hưởng tới các kết luận và hướng khắc phục của từng hạn chế được phân tích ở mục Hạn chế của phần Kết luận.
 
 \section*{Kết luận chương 5}
 \addcontentsline{toc}{section}{Kết luận chương 5}
 
-Trên bộ dữ liệu phân xưởng, pipeline đầy đủ đạt 89,83\% mAP với tốc độ trên 20 khung hình/giây và vượt các mô hình so sánh. Các thí nghiệm ablation trên hai cách chia dữ liệu xác nhận đóng góp của temporal neck, hai nhánh, cổng sigmoid, đặc trưng đa tỉ lệ và ACRN, trong đó Hybrid FGTN-Mamba vượt neck tiêu chuẩn tại cùng vị trí hơn 4 điểm trên cả hai cách chia. Trên hai camera không xuất hiện khi huấn luyện (S2), pipeline đầy đủ đạt 78,15\%. Trên AVA~v2.2, pipeline đầy đủ đạt 38,1 mAP.
+Trên bộ dữ liệu phân xưởng, quy trình đầy đủ đạt 89,83\% mAP với tốc độ trên 20 khung hình/giây và vượt các mô hình so sánh. Các thí nghiệm loại bỏ thành phần trên hai cách chia dữ liệu xác nhận đóng góp của khối mô hình hóa thời gian, hai nhánh, cổng sigmoid, đặc trưng đa tỉ lệ và ACRN, trong đó Hybrid FGTN-Mamba vượt khối trung gian tiêu chuẩn tại cùng vị trí hơn 4 điểm trên cả hai cách chia. Trên hai camera không xuất hiện khi huấn luyện (S2), quy trình đầy đủ đạt 78,15\%. Trên AVA~v2.2, quy trình đầy đủ đạt 38,1 mAP.
