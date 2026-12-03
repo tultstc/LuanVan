@@ -12,6 +12,9 @@ for f in fgtn_neck.py heads.py make_class_weight.py selfcheck.py \
   cp "$ROOT/projects/fgtn_ava/$f" appendix/src/
 done
 
+# Danh mục tài liệu tham khảo theo yêu cầu trình bày (CV 139/ĐT): sinh từ refs.bib
+python tools/make_refs.py
+
 if command -v tectonic >/dev/null; then
   tectonic --keep-logs main.tex
 else
