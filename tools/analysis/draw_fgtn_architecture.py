@@ -67,7 +67,7 @@ def opnode(ax, x, y, sym, r=1.9, fs=13):
     return dict(cx=x, cy=y, w=2 * r, h=2 * r)
 
 
-def draw(out_dir, title):
+def draw(out_dir, title, lang="en"):
     plt.rcParams.update({
         "font.family": "sans-serif",
         "font.sans-serif": ["DejaVu Sans"],
@@ -232,6 +232,10 @@ def draw(out_dir, title):
     arrow(ax, (103, 97.4), (103, 99.6))
     ax.text(103, 101.6, "block output\n$(B{\\cdot}HW,\\,C,\\,T)$", fontsize=9.5, ha="center")
 
+    if lang == "vi":
+        for t in fig.findobj(lambda a: hasattr(a, "get_text") and hasattr(a, "set_text")):
+            t.set_text(VI.get(t.get_text(), t.get_text()))
+
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     for ext in ("png", "pdf"):
@@ -239,9 +243,50 @@ def draw(out_dir, title):
     print(f"wrote {out}/fgtn_architecture.png + .pdf")
 
 
+# Vietnamese labels for the thesis (--lang vi); keys are the English strings drawn above.
+VI = {
+    "(a)  Detection pipeline on AVA v2.2": "(a)  Quy trình phát hiện trên AVA v2.2",
+    "Input clip\n$3{\\times}32{\\times}256^2$\n32×2×1 sampling": "Đoạn đầu vào\n$3{\\times}32{\\times}256^2$\nlấy mẫu 32×2×1",
+    "Video Swin-T  (Kinetics-400 pre-trained)": "Video Swin-T  (tiền huấn luyện K400)",
+    "Patch\nEmbed 3D\n2×4×4": "Nhúng\nkhối 3D\n2×4×4",
+    "Stage 1\n×2\nC=96": "Tầng 1\n×2\nC=96",
+    "Stage 2\n×2\nC=192": "Tầng 2\n×2\nC=192",
+    "Stage 3\n×6\nC=384": "Tầng 3\n×6\nC=384",
+    "Stage 4\n×2\nC=768": "Tầng 4\n×2\nC=768",
+    "3D W-MSA / SW-MSA,  window (8, 7, 7)": "3D W-MSA / SW-MSA,  cửa sổ (8, 7, 7)",
+    "FGTN Neck\n2 × Hybrid\nFGTN-Mamba\nblock": "Khối trung gian\n2 khối Hybrid\nFGTN-Mamba",
+    "RoIAlign3D\ntemporal pool\noutput 8×8": "RoIAlign3D\ngộp thời gian\nđầu ra 8×8",
+    "BBoxHead\n81 classes\nsigmoid\nmulti-label": "Đầu phân loại\n81 lớp\nsigmoid\nđa nhãn",
+    "person proposals\nFAIR, recall 93.9%": "vùng đề xuất người\nFAIR, recall 93,9%",
+    "(b)  Hybrid FGTN-Mamba block": "(b)  Khối Hybrid FGTN-Mamba",
+    "pre-norm residual;  reshape $(B,C,T,H,W)\\rightarrow(B{\\cdot}H{\\cdot}W,\\,C,\\,T)$ — "
+    "one temporal sequence per spatial location":
+        "chuẩn hóa trước, kết nối tắt;  $(B,C,T,H,W)\\rightarrow(B{\\cdot}H{\\cdot}W,\\,C,\\,T)$: "
+        "mỗi vị trí là một chuỗi",
+    "Bi-Mamba  (bimamba v2) — global, $O(T)$": "Bi-Mamba  (bimamba v2) — toàn cục, $O(T)$",
+    "$\\Delta{=}\\mathrm{softplus}(\\mathrm{dt\\_proj})$;   $B, C = \\mathrm{x\\_proj}(x)$ (input-dependent)":
+        "$\\Delta{=}\\mathrm{softplus}(\\mathrm{dt\\_proj})$;   $B, C = \\mathrm{x\\_proj}(x)$ (phụ thuộc đầu vào)",
+    "in_proj:  Linear $C \\rightarrow 2C'$,  split $(x, z)$": "in_proj:  tuyến tính $C \\rightarrow 2C'$,  tách $(x, z)$",
+    "causal DWConv1d\n$k{=}4$  +  SiLU": "DWConv nhân quả\n$k{=}4$  +  SiLU",
+    "selective scan\nforward\n$t: 1 \\rightarrow T$": "quét chọn lọc\nchiều xuôi\n$t: 1 \\rightarrow T$",
+    "selective scan\nbackward\n$t: T \\rightarrow 1$ (flip)": "quét chọn lọc\nchiều ngược\n$t: T \\rightarrow 1$ (lật)",
+    "out_proj:  Linear $C' \\rightarrow C$": "out_proj:  tuyến tính $C' \\rightarrow C$",
+    "Windowed MHSA — local, $W{=}5$": "MHSA trong cửa sổ — cục bộ, $W{=}5$",
+    "attend  iff  $|i-j| \\leq 2$": "chỉ chú ý khi  $|i-j| \\leq 2$",
+    "QKV:  Linear $C \\rightarrow 3C$\n4 heads,  $d{=}192$": "QKV:  tuyến tính $C \\rightarrow 3C$\n4 đầu,  $d{=}192$",
+    "band mask $M$\nwindow $W{=}5$\ncentered per frame": "mặt nạ dải $M$\ncửa sổ $W{=}5$\ncăn giữa từng khung",
+    "proj:  Linear $C \\rightarrow C$": "proj:  tuyến tính $C \\rightarrow C$",
+    "$g \\in (0,1)^{C\\times T}$\nper-channel router": "$g \\in (0,1)^{C\\times T}$\nbộ định tuyến theo kênh",
+    "DropPath $p{=}0.1$": "DropPath $p{=}0{,}1$",
+    "residual": "kết nối tắt",
+    "block output\n$(B{\\cdot}HW,\\,C,\\,T)$": "đầu ra của khối\n$(B{\\cdot}HW,\\,C,\\,T)$",
+}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", default="figures")
     parser.add_argument("--title", default="Hybrid FGTN-Mamba with Video Swin-T")
+    parser.add_argument("--lang", choices=("en", "vi"), default="en", help="label language (vi: thesis)")
     args = parser.parse_args()
-    draw(args.out, args.title)
+    draw(args.out, args.title, args.lang)

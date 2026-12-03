@@ -1,0 +1,69 @@
+% Hình 3.2: cấu trúc một khối Hybrid FGTN-Mamba (vẽ bằng TikZ, chữ \small, không thu nhỏ)
+\begin{tikzpicture}[font=\small, >={Stealth[length=2mm]},
+  box/.style={draw=black!80, rounded corners=2pt, align=center, inner sep=3pt, line width=0.55pt,
+              minimum height=0.9cm},
+  mam/.style={box, fill=green!8},
+  att/.style={box, fill=orange!10},
+  gat/.style={box, fill=violet!8},
+  op/.style={draw=black!80, circle, inner sep=0.5pt, minimum size=5.5mm, line width=0.6pt, fill=white},
+  arr/.style={->, line width=0.6pt},
+  grp/.style={draw=black!55, dashed, rounded corners=3pt, line width=0.6pt}]
+  \def\xm{3.0}\def\xf{1.5}\def\xb{4.5}\def\xg{7.6}\def\xa{11.55}
+  % đầu vào, chuẩn hóa, tiêu đề nhánh, đường phân nhánh
+  \node[box, fill=gray!8, minimum width=7.6cm] (x) at (\xg,0)
+    {$x \in \R^{(B\cdot HW)\times C\times T}$, \ $C = 768$, $T = 16$};
+  \node[box, fill=gray!8, minimum width=2.8cm] (ln) at (\xg,-1.3) {LayerNorm};
+  \draw[arr] (x) -- (ln);
+  \node[font=\small\bfseries, align=center] at (\xm,-2.25) {Nhánh Bi-Mamba (toàn cục, $O(T)$)};
+  \node[font=\small\bfseries, align=center] at (\xa,-2.25) {Nhánh MHSA cửa sổ (cục bộ)};
+  \draw[line width=0.6pt] (ln.south) -- (\xg,-2.85);
+  \draw[line width=0.6pt] (\xm,-2.85) -- (\xa,-2.85);
+  % nhánh Bi-Mamba
+  \node[mam, text width=5.8cm] (inp) at (\xm,-3.8) {in\_proj: tuyến tính $C \rightarrow 2C'$, tách $(x, z)$};
+  \node[mam, text width=2.6cm] (cf) at (\xf,-5.6) {DWConv nhân quả\\$k = 4$, SiLU};
+  \node[mam, text width=2.6cm] (cb) at (\xb,-5.6) {DWConv nhân quả\\$k = 4$, SiLU};
+  \node[mam, text width=2.6cm] (sf) at (\xf,-7.6) {Quét chọn lọc\\chiều xuôi\\$t: 1 \rightarrow T$};
+  \node[mam, text width=2.6cm] (sb) at (\xb,-7.6) {Quét chọn lọc\\chiều ngược\\$t: T \rightarrow 1$};
+  \node[op] (pl) at (\xm,-9.1) {$+$};
+  \node[op] (mz) at (\xm,-9.95) {$\times$};
+  \node[anchor=west] at ($(mz.east)+(1mm,0)$) {SiLU$(z)$};
+  \node[mam, text width=5.8cm] (op) at (\xm,-11.0) {out\_proj: tuyến tính $C' \rightarrow C$};
+  \draw[arr] (\xm,-2.85) -- (inp);
+  \draw[arr] (\xf,-4.4) -- (cf); \draw[arr] (\xb,-4.4) -- (cb);
+  \draw[arr] (cf) -- (sf); \draw[arr] (cb) -- (sb);
+  \draw[arr] (sf.south) -- (pl); \draw[arr] (sb.south) -- (pl);
+  \draw[arr] (pl) -- (mz); \draw[arr] (mz) -- (op);
+  % cổng
+  \node[gat, text width=2.3cm] (g1) at (\xg,-3.8) {Conv1d $1{\times}1$\\$C \rightarrow C$};
+  \node[gat, text width=2.3cm] (g2) at (\xg,-5.6) {Cổng sigmoid};
+  \node[align=center] (g) at (\xg,-7.6) {$g \in (0,1)^{C\times T}$\\theo kênh và\\bước thời gian};
+  \draw[arr] (\xg,-2.85) -- (g1); \draw[arr] (g1) -- (g2); \draw[arr] (g2) -- (g);
+  % nhánh MHSA trong cửa sổ
+  \node[att, text width=4.6cm] (qkv) at (\xa,-3.8) {QKV: tuyến tính $C \rightarrow 3C$\\4 đầu, $d = 192$};
+  \node[att, text width=4.6cm] (msk) at (\xa,-5.6) {Mặt nạ dải $M$, $W = 5$:\\chỉ chú ý khi $|i - j| \leq 2$};
+  \node[att, text width=4.6cm] (sdp) at (\xa,-7.6) {$\softmax(QK^{\top}/\sqrt{d} + M)\,V$};
+  \node[att, text width=4.6cm] (prj) at (\xa,-11.0) {proj: tuyến tính $C \rightarrow C$};
+  \draw[arr] (\xa,-2.85) -- (qkv); \draw[arr] (qkv) -- (msk); \draw[arr] (msk) -- (sdp); \draw[arr] (sdp) -- (prj);
+  % khung nhóm
+  \node[grp, fit=(inp)(cf)(cb)(sf)(sb)(op), inner sep=5pt] {};
+  \node[grp, fit=(qkv)(msk)(sdp)(prj), inner sep=5pt] {};
+  % hợp nhất theo cổng (đường của cổng đi vuông góc)
+  \node[op] (ma) at (\xm,-12.4) {$\times$};
+  \node[op] (mb) at (\xa,-12.4) {$\times$};
+  \draw[arr] (op) -- (ma); \draw[arr] (prj) -- (mb);
+  \draw[line width=0.6pt, dashed] (g.south) -- (\xg,-12.4);
+  \draw[arr, dashed] (\xg,-12.4) -- node[above, pos=0.45] {$g$} (ma.east);
+  \draw[arr, dashed] (\xg,-12.4) -- node[above, pos=0.45] {$1 - g$} (mb.west);
+  \node[op] (sum) at (\xg,-13.4) {$+$};
+  \draw[arr] (ma.south) |- (sum.west); \draw[arr] (mb.south) |- (sum.east);
+  \node[box, fill=gray!8, minimum width=2.8cm] (dp) at (\xg,-14.5) {DropPath $p = 0{,}1$};
+  \draw[arr] (sum) -- (dp);
+  \node[op] (res) at (\xg,-15.55) {$+$};
+  \draw[arr] (dp) -- (res);
+  % kết nối tắt từ đầu vào, vòng bên phải
+  \draw[arr] (x.east) -- (14.7,0) -- node[pos=0.5, rotate=90, below] {kết nối tắt} (14.7,-15.55) -- (res.east);
+  \node[box, fill=gray!8, minimum width=4.4cm] (out) at (\xg,-16.65) {Đầu ra của khối $(B\cdot HW, C, T)$};
+  \draw[arr] (res) -- (out);
+  \node[align=left, anchor=west] at (0.0,-14.5)
+    {$\mathrm{out} = g \odot x_{\text{mamba}}$\\$\phantom{\mathrm{out} =}\ + (1 - g) \odot x_{\text{attn}}$};
+\end{tikzpicture}

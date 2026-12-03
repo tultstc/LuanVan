@@ -18,6 +18,8 @@ Bổ sung phụ lục kiểm chứng đại số trên dữ liệu mô phỏng.
 
 Đồng bộ công thức, chi phí tính toán và sơ đồ FGTN.
 
+Đã đối chiếu chiều tensor, chi phí attention và liên kết tới phụ lục trên bản tích hợp. Sơ đồ PDF đọc được.
+
 ## LV-PB-MAU-01/5
 
 Đồng bộ mục tiêu, thiết lập thực nghiệm và kết luận.
