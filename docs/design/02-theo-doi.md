@@ -18,6 +18,8 @@ Bản tích hợp sinh lại 47 mục tài liệu từ refs.bib. Nội dung kh�
 
 Bổ sung phụ lục kiểm chứng đại số trên dữ liệu mô phỏng.
 
+Đạt 5/5 kiểm tra cổng và 21/21 trường hợp mặt nạ. Mã mô hình chỉ thay đổi docstring.
+
 ## LV-PB-MAU-01/4
 
 Đồng bộ công thức, chi phí tính toán và sơ đồ FGTN.

@@ -4,18 +4,18 @@
 \chapter{Cấu hình huấn luyện}
 \label{app:config}
 
-Phụ lục này in nguyên văn hai tệp cấu hình MMAction2 trong kho mã \path{projects/fgtn_ava}. Các cấu hình ablation A0--A7 được tạo từ hai tệp này bằng một khóa ghi đè duy nhất cho mỗi cấu hình (\cref{app:ablation-map}).
+Phụ lục này in nguyên văn hai tệp cấu hình MMAction2 trong kho mã \path{projects/fgtn_ava}. Các cấu hình thí nghiệm A0--A7 được tạo từ hai tệp này bằng một khóa ghi đè duy nhất cho mỗi cấu hình (\cref{app:ablation-map}).
 
 \section{Cấu hình chỉ dùng tầng 4 --- cơ sở của A0--A6}
 \label{app:config-single}
 
-Cấu hình này không dùng tầng 3 và ACRN. Tệp \path{ava22_swin-tiny_fgtn_32x2x1-10e.py}: Video Swin-Tiny tiền huấn luyện Kinetics-400, khối Hybrid FGTN-Mamba trên tầng 4, bộ trích đặc trưng vùng \code{SingleRoIExtractor3D} với \code{featmap\_stride = 32} và head sigmoid đa nhãn.
+Cấu hình này không dùng tầng 3 và ACRN. Tệp \path{ava22_swin-tiny_fgtn_32x2x1-10e.py}: Video Swin-Tiny tiền huấn luyện Kinetics-400, khối Hybrid FGTN-Mamba trên tầng 4, bộ trích đặc trưng vùng \code{SingleRoIExtractor3D} với \code{featmap\_stride = 32} và đầu phân loại sigmoid đa nhãn.
 \lstinputlisting[language=Python]{appendix/src/ava22_swin-tiny_fgtn_32x2x1-10e.py}
 
-\section{Cấu hình pipeline đầy đủ --- A8}
+\section{Cấu hình quy trình đầy đủ --- A8}
 \label{app:config-full}
 
-Tệp \path{ava22_swin-tiny_fgtn-ms-acrn-focal_32x2x1-10e.py} kế thừa cấu hình chỉ dùng tầng 4 và bổ sung ba thành phần: đặc trưng đa tỉ lệ (tầng 3 và tầng 4, \code{in\_channels = (384, 768)}), ACRN (\code{ACRNHead} làm \code{shared\_head}) và head focal có trọng số lớp.
+Tệp \path{ava22_swin-tiny_fgtn-ms-acrn-focal_32x2x1-10e.py} kế thừa cấu hình chỉ dùng tầng 4 và bổ sung ba thành phần: đặc trưng đa tỉ lệ (tầng 3 và tầng 4, \code{in\_channels = (384, 768)}), ACRN (\code{ACRNHead} làm \code{shared\_head}) và đầu phân loại focal có trọng số lớp.
 \lstinputlisting[language=Python]{appendix/src/ava22_swin-tiny_fgtn-ms-acrn-focal_32x2x1-10e.py}
 
 \chapter{Mã nguồn khối đề xuất}
@@ -23,31 +23,31 @@ Tệp \path{ava22_swin-tiny_fgtn-ms-acrn-focal_32x2x1-10e.py} kế thừa cấu 
 
 \section{Hybrid FGTN-Mamba neck}
 
-Tệp \path{fgtn_neck.py}: khối hai nhánh (Bi-SSM và W-MHSA) hợp nhất bằng cổng sigmoid, ngăn xếp riêng cho từng tầng đặc trưng. Tham số \code{branch\_mode} chọn một trong bốn chế độ \code{hybrid}, \code{mamba\_only}, \code{attn\_only}, \code{no\_gate} dùng cho ablation.
+Tệp \path{fgtn_neck.py}: khối hai nhánh (Bi-SSM và W-MHSA) hợp nhất bằng cổng sigmoid, ngăn xếp riêng cho từng tầng đặc trưng. Tham số \code{branch\_mode} chọn một trong bốn chế độ \code{hybrid}, \code{mamba\_only}, \code{attn\_only}, \code{no\_gate} dùng cho thí nghiệm loại bỏ thành phần.
 \lstinputlisting[language=Python]{appendix/src/fgtn_neck.py}
 
-\section{Head focal + trọng số lớp}
+\section{Đầu phân loại focal + trọng số lớp}
 
-Tệp \path{heads.py}: head sigmoid đa nhãn với focal loss ($\gamma = 2$) nhân trọng số lớp.
+Tệp \path{heads.py}: đầu phân loại sigmoid đa nhãn với focal loss ($\gamma = 2$) nhân trọng số lớp.
 \lstinputlisting[language=Python]{appendix/src/heads.py}
 
 \section{Tính trọng số lớp theo số mẫu hiệu dụng}
 
-Tệp \path{make_class_weight.py}: tính $w_c \propto (1-\beta)/(1-\beta^{n_c})$ với $\beta = 0{,}999$, chuẩn hóa trung bình 1 và cắt trên tại 10, ghi ra tệp JSON cho khóa \code{class\_weight} của head.
+Tệp \path{make_class_weight.py}: tính $w_c \propto (1-\beta)/(1-\beta^{n_c})$ với $\beta = 0{,}999$, chuẩn hóa trung bình 1 và cắt trên tại 10, ghi ra tệp JSON cho khóa \code{class\_weight} của đầu phân loại.
 \lstinputlisting[language=Python]{appendix/src/make_class_weight.py}
 
 \section{Kiểm tra trên CPU}
 
-Tệp \path{selfcheck.py}: kiểm tra kích thước tensor của neck ở bốn chế độ của tham số \code{branch\_mode}, của head và của hàm tính trọng số lớp mà không cần GPU hay MMAction2.
+Tệp \path{selfcheck.py}: kiểm tra kích thước tensor của khối trung gian ở bốn chế độ của tham số \code{branch\_mode}, của đầu phân loại và của hàm tính trọng số lớp mà không cần GPU hay MMAction2.
 \lstinputlisting[language=Python]{appendix/src/selfcheck.py}
 
-\chapter{Ánh xạ cấu hình ablation sang mã nguồn}
+\chapter{Ánh xạ cấu hình thí nghiệm sang mã nguồn}
 \label{app:ablation-map}
 
 \Cref{tab:ablation-map} cho biết mỗi cấu hình A0--A8 của \cref{tab:ablation} được tạo từ tệp cấu hình nào và khóa ghi đè nào. Mỗi cặp so sánh chỉ khác nhau ở đúng một khóa.
 
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.0cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{8.6cm}@{}}
-\caption{Ánh xạ cấu hình ablation A0--A8 sang tệp cấu hình và khóa ghi đè}
+\caption{Ánh xạ cấu hình thí nghiệm A0--A8 sang tệp cấu hình và khóa ghi đè}
 \label{tab:ablation-map}\\
 \toprule
 \textbf{Mã} & \textbf{Cấu hình} & \textbf{Tệp cấu hình và khóa ghi đè (\code{--cfg-options})}\\
@@ -57,19 +57,19 @@ Tệp \path{selfcheck.py}: kiểm tra kích thước tensor của neck ở bốn
 \textbf{Mã} & \textbf{Cấu hình} & \textbf{Tệp cấu hình và khóa ghi đè (\code{--cfg-options})}\\
 \midrule
 \endhead
-A0 & Tầng 4, không neck & Chỉ dùng tầng 4; \path{model.neck=None}\\
-A1 & + temporal MHSA toàn cục & Chỉ dùng tầng 4; \path{model.neck.branch_mode=attn_only}, \path{model.neck.window_size=31} (cửa sổ phủ toàn bộ $T = 16$)\\
+A0 & Tầng 4, không có khối trung gian & Chỉ dùng tầng 4; \path{model.neck=None}\\
+A1 & + MHSA toàn cục theo thời gian & Chỉ dùng tầng 4; \path{model.neck.branch_mode=attn_only}, \path{model.neck.window_size=31} (cửa sổ phủ toàn bộ $T = 16$)\\
 A2 & + SSM một chiều & Chỉ dùng tầng 4; \path{branch_mode=mamba_only} và đặt \path{bimamba_type=none} trong \path{fgtn_neck.py}\\
 A3 & + Bi-SSM & Chỉ dùng tầng 4; \path{model.neck.branch_mode=mamba_only}\\
 A4 & + W-MHSA cục bộ ($W = 5$) & Chỉ dùng tầng 4; \path{model.neck.branch_mode=attn_only}\\
 A5 & Hai nhánh, cộng trực tiếp 0,5 / 0,5 & Chỉ dùng tầng 4; \path{model.neck.branch_mode=no_gate}\\
 A6 & Hybrid có cổng sigmoid (tầng 4) & Chỉ dùng tầng 4, giữ mặc định \path{branch_mode=hybrid}\\
 A7 & A6 trên tầng 3 + 4 & Đầy đủ; \path{model.roi_head.shared_head=None} (bỏ ACRN)\\
-A8 & A7 + ACRN (pipeline đầy đủ) & Đầy đủ, giữ nguyên\\
+A8 & A7 + ACRN (quy trình đầy đủ) & Đầy đủ, giữ nguyên\\
 \bottomrule
 \end{longtable}
 
-Trong cặp A6 $\rightarrow$ A7, hàm mất mát cần giữ giống nhau; khi so với A6 dùng BCE, đặt thêm \path{model.roi_head.bbox_head.focal_gamma=0.0} cho A7. Trọng số lớp được đặt trên khóa của head (\path{model.roi_head.bbox_head.class_weight}); khóa \path{class_weight} ở cấp cao nhất đã được đọc khi nạp cấu hình nên ghi đè nó không có tác dụng.
+Trong cặp A6 $\rightarrow$ A7, hàm mất mát cần giữ giống nhau; khi so với A6 dùng BCE, đặt thêm \path{model.roi_head.bbox_head.focal_gamma=0.0} cho A7. Trọng số lớp được đặt trên khóa của đầu phân loại (\path{model.roi_head.bbox_head.class_weight}); khóa \path{class_weight} ở cấp cao nhất đã được đọc khi nạp cấu hình nên ghi đè nó không có tác dụng.
 
 \chapter{Bảng truy nguồn số liệu}
 \label{app:traceability}
@@ -89,15 +89,15 @@ Mỗi con số thực nghiệm trong luận văn được ghi kèm nguồn trong
 \endhead
 Phân bố lượt gán nhãn của bộ dữ liệu phân xưởng & \cref{tab:factory-stats} (24.614 lượt) & Thống kê tệp nhãn của bộ dữ liệu phân xưởng\\
 Cấu hình huấn luyện trên dữ liệu phân xưởng & \cref{tab:factory-config} & Cấu hình các lượt huấn luyện trên dữ liệu phân xưởng\\
-mAP pipeline đầy đủ trên dữ liệu phân xưởng & 89,83\% & Kết quả đánh giá pipeline đầy đủ trên S1 (\cref{tab:main-results})\\
+mAP quy trình đầy đủ trên dữ liệu phân xưởng & 89,83\% & Kết quả đánh giá quy trình đầy đủ trên S1 (\cref{tab:main-results})\\
 mAP các mô hình so sánh & \cref{tab:main-results} & Kết quả đánh giá từng mô hình trên S1\\
-Precision, Recall tại ngưỡng 0,5 & 81,82\% & Kết quả đánh giá pipeline đầy đủ\\
-Tốc độ xử lý; bộ nhớ GPU & $>$ 20 khung hình/giây; $\approx 10$~GB & Đo khi chạy pipeline đầy đủ (\cref{tab:operating})\\
-mAP ablation A0--A8 trên S1, S2 & \cref{tab:ablation-results} & Kết quả đánh giá các cấu hình ablation, 1 seed cho mỗi cấu hình\\
-Khoảng cách S1 $-$ S2; mAP trên camera mới & 7,51--11,45 điểm; 78,15\% & Tính từ \cref{tab:ablation-results}\\
-mAP trên AVA~v2.2 (pipeline đầy đủ) & 38,1 & Đánh giá trên tập val AVA~v2.2; xem \cref{sec:ava-results}\\
+Precision, Recall tại ngưỡng 0,5 (trung bình vĩ mô) & 81,82\% & Kết quả đánh giá quy trình đầy đủ\\
+Tốc độ xử lý; bộ nhớ GPU & $>$ 20 khung hình/giây; $\approx 10$~GB & Đo khi chạy quy trình đầy đủ (\cref{tab:operating})\\
+mAP thí nghiệm loại bỏ thành phần A0--A8 trên S1, S2 & \cref{tab:ablation-results} & Kết quả đánh giá các cấu hình thí nghiệm, 1 hạt giống ngẫu nhiên cho mỗi cấu hình\\
+Khoảng cách S1 $-$ S2; mAP trên camera mới & 7,51--11,68 điểm; 78,15\% & Tính từ \cref{tab:ablation-results}\\
+mAP trên AVA~v2.2 (quy trình đầy đủ) & 38,1 & Đánh giá trên tập val AVA~v2.2; xem \cref{sec:ava-results}\\
 Bước giảm mẫu tầng 4 của Swin-T & 32 & Patch $(2,4,4)$ và ba lần gộp patch; \path{fgtn_ava/README.md} ghi $(B, 768, 16, H/32, W/32)$\\
-Số tham số ACRN, neck tầng 3 & $\approx 14{,}6$M; 3,57M & Tính từ kích thước lớp trong \code{ACRNHead} và \code{FGTNNeckAVA(384)}\\
+Số tham số ACRN, khối trung gian tầng 3 & $\approx 14{,}6$M; 3,57M & Tính từ kích thước lớp trong \code{ACRNHead} và \code{FGTNNeckAVA(384)}\\
 Mốc A*, STAR, OV-STAD, ST-CLIP & \cref{tab:reference} & Bài báo gốc \cite{kim2024astar,gritsenko2024star,wu2024ovstad,huang2025stclip}\\
 \bottomrule
 \end{longtable}
@@ -105,7 +105,7 @@ Mốc A*, STAR, OV-STAD, ST-CLIP & \cref{tab:reference} & Bài báo gốc \cite{
 \chapter{Lệnh cài đặt, huấn luyện và kiểm tra}
 \label{app:repro}
 
-Các lệnh dưới đây chạy từ thư mục gốc của kho mã (khóa \code{custom\_imports} trong cấu hình cần đường dẫn \path{projects.fgtn_ava}). Với bộ dữ liệu phân xưởng, chỉ thay đường dẫn dữ liệu, tệp nhãn và số lớp trong cấu hình; khóa ghi đè của từng cấu hình ablation giữ nguyên như \cref{tab:ablation-map}.
+Các lệnh dưới đây chạy từ thư mục gốc của kho mã (khóa \code{custom\_imports} trong cấu hình cần đường dẫn \path{projects.fgtn_ava}). Với bộ dữ liệu phân xưởng, chỉ thay đường dẫn dữ liệu, tệp nhãn và số lớp trong cấu hình; khóa ghi đè của từng cấu hình thí nghiệm giữ nguyên như \cref{tab:ablation-map}.
 \begin{lstlisting}[language=bash,numbers=none]
 # 1. Environment (see projects/fgtn_ava/README.md)
 pip install -U openmim && mim install mmengine "mmcv>=2.0.0,<2.2.0" mmdet "mmaction2>=1.2.0"
@@ -141,3 +141,5 @@ mim train mmaction2 $MS --gpus 8 --launcher pytorch \
     --cfg-options model.roi_head.bbox_head.class_weight=$W \
     model.roi_head.shared_head=None
 \end{lstlisting}
+
+\input{appendix/algebra_check}

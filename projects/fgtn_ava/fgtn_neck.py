@@ -4,7 +4,7 @@ Drop-in temporal neck between the video backbone and the RoI head. For each
 spatial position of the 5D feature map (B, C, T, H, W), two parallel branches
 reason along the temporal axis T and are fused by a learned per-channel gate:
     - global branch: bidirectional selective SSM (Mamba), O(TC)
-    - local branch: windowed MHSA (W=5, 4 heads), O(TWC)
+    - local branch: dense masked MHSA (W=5, 4 heads), O(T^2 C) matching cost
     out = g * x_mamba + (1 - g) * x_local,  g = sigmoid(Conv1d(x))
 
 Self-contained on purpose (no OpenTAD imports) so it can be dropped into any
@@ -189,7 +189,9 @@ class NaiveSelectiveSSM(nn.Module):
     """Reference (slow) selective SSM: h_t = exp(dt*A) h_{t-1} + dt*B x_t, y_t = C h_t + D x_t.
 
     Same recurrence as mamba-ssm's selective_scan, implemented as a plain python
-    loop over T so it runs on CPU. Numerically equivalent, ~100x slower.
+    loop over T so it runs on CPU. This structural fallback has separate
+    projections per direction and expand=1; it is not checkpoint-equivalent
+    to the shared-projection, expand=2 bimamba v2 path.
     """
 
     def __init__(self, d_model, d_state=16, d_conv=4, expand=1):
