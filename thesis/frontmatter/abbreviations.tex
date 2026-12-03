@@ -10,14 +10,14 @@
 \textbf{Viết tắt} & \textbf{Tiếng Anh} & \textbf{Nghĩa tiếng Việt}\\
 \midrule
 \endhead
-ACRN & Actor-Centric Relation Network & Mạng quan hệ lấy actor làm trung tâm\\
+ACRN & Actor-Centric Relation Network & Mạng quan hệ lấy người làm trung tâm\\
 AP & Average Precision & Độ chính xác trung bình (một lớp)\\
 AVA & Atomic Visual Actions & Bộ dữ liệu hành động thị giác nguyên tử\\
 BCE & Binary Cross-Entropy & Entropy chéo nhị phân\\
 Bi-SSM & Bidirectional Selective State-Space Model & Mô hình không gian trạng thái chọn lọc hai chiều\\
 CNN & Convolutional Neural Network & Mạng nơ-ron tích chập\\
 DWConv & Depth-wise Convolution & Tích chập theo từng kênh\\
-FGTN & (tên khối temporal neck của đề tài) & Temporal neck lai toàn cục--cục bộ có cổng\\
+FGTN & Frequency-Gated Temporal Neck & Khối mô hình hóa thời gian có cổng theo tần số (tên thiết kế ban đầu, xem \cref{sec:overview})\\
 FLOPs & Floating-point Operations & Số phép tính dấu phẩy động\\
 FPN & Feature Pyramid Network & Mạng kim tự tháp đặc trưng\\
 FPS & Frames per Second & Số khung hình mỗi giây\\
@@ -34,6 +34,34 @@ TAD & Temporal Action Detection & Phát hiện hành động theo thời gian\\
 VRAM & Video Random-Access Memory & Bộ nhớ GPU\\
 W-MHSA & Windowed Multi-Head Self-Attention & Tự chú ý đa đầu trong cửa sổ\\
 YOWO & You Only Watch Once & Họ mô hình phát hiện hành động một giai đoạn\\
+\bottomrule
+\end{longtable}
+
+\vspace{6mm}
+\begin{center}
+  {\fz{14}\bfseries THUẬT NGỮ ANH -- VIỆT}
+\end{center}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{9.2cm}@{}}
+\toprule
+\textbf{Tiếng Anh} & \textbf{Thuật ngữ dùng trong luận văn}\\
+\midrule
+\endhead
+ablation & thí nghiệm loại bỏ thành phần\\
+actor & người (đối tượng thực hiện hành vi)\\
+attention / self-attention & cơ chế chú ý / cơ chế tự chú ý\\
+backbone & mạng trích xuất đặc trưng\\
+checkpoint & bản lưu mô hình\\
+closed-set & tập nhãn đóng\\
+head & đầu phân loại\\
+keyframe & khung hình khóa\\
+learning rate / warm-up & tốc độ học / giai đoạn khởi động\\
+neck & khối trung gian (giữa mạng trích xuất đặc trưng và đầu phân loại)\\
+pipeline & quy trình xử lý\\
+proposal / person proposal & vùng đề xuất / vùng đề xuất người\\
+seed & hạt giống ngẫu nhiên\\
+temporal neck & khối mô hình hóa thời gian\\
+track / tracking & vệt theo dõi / theo vết đối tượng\\
 \bottomrule
 \end{longtable}
 \clearpage
