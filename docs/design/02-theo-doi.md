@@ -6,6 +6,8 @@ Mục việc LV-PB-MAU-01. Kết quả dưới đây ghi rõ phần đã kiểm 
 
 Chuẩn hóa bản in và hồ sơ sau bảo vệ.
 
+Đã đọc cấu trúc Word, PowerPoint và hai PDF đối chiếu. Bản tác giả có 97 trang, bản đã nộp có 93 trang.
+
 ## LV-PB-MAU-01/2
 
 Đối chiếu cơ sở lý thuyết và chuẩn hóa tài liệu tham khảo.

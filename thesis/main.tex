@@ -1,12 +1,21 @@
-% Luận văn thạc sĩ — biên dịch bằng XeLaTeX (tectonic hoặc latexmk -xelatex), BibTeX kiểu IEEEtran.
-% Cỡ chữ thân bài 12pt (tùy chọn có sẵn của report); fix-cm cho phép font toán CM ở mọi cỡ (đề mục 13–16pt).
+% Luận văn thạc sĩ — biên dịch bằng XeLaTeX (tectonic hoặc latexmk -xelatex).
+% Trình bày theo "Yêu cầu trình bày luận văn thạc sĩ" (Công văn 139/ĐT, Trường ĐH Công nghệ):
+% Times New Roman 13, dãn dòng 1,2 lines, lề trên 2 / dưới 2 / trái 3 / phải 2 cm,
+% số trang ở giữa phía trên, đánh liên tục bằng chữ số từ 1 đến hết.
+% Tài liệu tham khảo sinh bằng tools/make_refs.py (xếp theo ngôn ngữ, ABC theo họ tác giả).
 \RequirePackage{fix-cm}
 \documentclass[12pt,a4paper,oneside]{report}
+\usepackage[fontsize=13pt]{scrextend} % report không có sẵn cỡ 13pt
 
 % ---------- Thể thức trình bày ----------
-% Lề theo Nghị định 30/2020/NĐ-CP (trên, dưới 2–2,5 cm; trái 3–3,5 cm; phải 1,5–2 cm):
-% chọn trên 2 cm, dưới 2 cm, trái 3 cm, phải 2 cm
-\usepackage[a4paper,top=2cm,bottom=2cm,left=3cm,right=2cm,includefoot=false]{geometry}
+\usepackage[a4paper,top=2cm,bottom=2cm,left=3cm,right=2cm,headheight=16pt,headsep=0.6cm]{geometry}
+% Số trang ở giữa, phía trên đầu trang (cả trang mở đầu chương)
+\usepackage{fancyhdr}
+\fancyhf{}
+\fancyhead[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyhead[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+\pagestyle{fancy}
 \usepackage{fontspec}
 \setmainfont{Times New Roman}
 % Nếu máy không có Times New Roman (ví dụ Overleaf), thay bằng: \setmainfont{TeX Gyre Termes}
@@ -15,10 +24,10 @@
   ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Scale=MatchLowercase]
 \usepackage[vietnamese]{babel}
 \usepackage{setspace}
-% Giãn dòng 1,5 dòng như Word ("1.5 lines"): Times 12pt có dòng đơn ≈ 1,15 × 12pt ≈ 13,8pt,
-% nên 1,5 dòng ≈ 20,7pt; baselineskip gốc của LaTeX ở 12pt là 14,5pt → hệ số 20,7 / 14,5 ≈ 1,43.
+% Dãn dòng 1,2 lines như Word ("Multiple 1.2"): Times 13pt có dòng đơn ≈ 1,15 × 13pt ≈ 14,95pt,
+% nên 1,2 dòng ≈ 17,9pt; baselineskip gốc ở 13pt (scrextend) là 15,6pt → hệ số 17,9 / 15,6 ≈ 1,15.
 % Cách đoạn: 6pt trước mỗi đoạn (\parskip). setspace giữ bảng, hình và chú thích ở giãn dòng đơn.
-\setstretch{1.43}
+\setstretch{1.15}
 \usepackage{indentfirst}
 \setlength{\parindent}{1cm}
 \setlength{\parskip}{6pt plus 1pt minus 3pt}
@@ -113,6 +122,11 @@
 \titleformat{\subsection}{\normalfont\fz{13}\bfseries}{\thesubsection}{1em}{}
 \titleformat{\subsubsection}{\normalfont\fz{13}\bfseries\itshape}{\thesubsubsection}{1em}{}
 
+% ---------- Trích dẫn: [2,5,11] và [2-5] theo yêu cầu trình bày ----------
+\usepackage{cite}
+\renewcommand{\citepunct}{,}
+\renewcommand{\citedash}{-}
+
 % ---------- Tham chiếu ----------
 \usepackage[hidelinks,unicode]{hyperref}
 \usepackage[nameinlink]{cleveref}
@@ -184,9 +198,9 @@
 % Dùng trong lời văn (lời cảm ơn)
 \newcommand{\thesisUniversity}{Đại học Quốc gia Hà Nội}
 \newcommand{\thesisFaculty}{Trường Đại học Công nghệ}
-% Dòng đầu bìa và dòng cuối bìa: giữ y hệt mẫu Overleaf
-\newcommand{\coverHeader}{VIETNAM NATIONAL UNIVERSITY, HA NOI\\ UNIVERSITY OF ENGINEERING AND TECHNOLOGY}
-\newcommand{\coverCity}{HA NOI}
+% Dòng đầu bìa và dòng cuối bìa theo Phụ lục 1, 2 của yêu cầu trình bày
+\newcommand{\coverHeader}{ĐẠI HỌC QUỐC GIA HÀ NỘI\\ TRƯỜNG ĐẠI HỌC CÔNG NGHỆ}
+\newcommand{\coverCity}{Hà Nội}
 \newcommand{\thesisMajor}{Khoa học máy tính}
 \newcommand{\thesisMajorCode}{8480101}
 \newcommand{\thesisCity}{Hà Nội}
@@ -197,6 +211,7 @@
 % Đổi \inphandautrue thành \inphandaufalse để bắt đầu từ LỜI NÓI ĐẦU; \inphuluctrue để in phụ lục.
 \newif\ifinphandau \inphandautrue   % bìa, bìa phụ, lời cam đoan, xác nhận, lời cảm ơn
 \newif\ifinphuluc  \inphuluctrue    % phụ lục
+\newif\ifinhuongdan \inhuongdantrue % trang phê duyệt (sau lời cam đoan); không in hai trang nhận xét của người hướng dẫn
 
 \begin{document}
 
@@ -204,30 +219,33 @@
 \ifinphandau
   \input{frontmatter/cover}
 \fi
-\pagenumbering{roman}
+% Số trang bằng chữ số, liên tục từ 1 đến hết (không dùng số La Mã)
+\pagenumbering{arabic}
 \setcounter{page}{1}
 \ifinphandau
   \input{frontmatter/declaration}
+  \ifinhuongdan
+    \input{frontmatter/pheduyet}
+  \fi
   \input{frontmatter/acknowledgement}
 \fi
 \input{frontmatter/abstract}
 
+% Thứ tự theo Hình 1 của yêu cầu trình bày: mục lục, chữ viết tắt, danh mục bảng, danh mục hình
 \tableofcontents
 \clearpage
-\phantomsection
-\addcontentsline{toc}{chapter}{\listfigurename}
-\listoffigures
+\input{frontmatter/abbreviations}
 \clearpage
 \phantomsection
 \addcontentsline{toc}{chapter}{\listtablename}
 \listoftables
 \clearpage
-\input{frontmatter/abbreviations}
+\phantomsection
+\addcontentsline{toc}{chapter}{\listfigurename}
+\listoffigures
 
 % ====================== NỘI DUNG ======================
 \clearpage
-\pagenumbering{arabic}
-\setcounter{page}{1}
 
 \input{chapters/ch0_introduction}
 \input{chapters/ch1_problem}
@@ -241,10 +259,9 @@
 \clearpage
 \phantomsection
 \addcontentsline{toc}{chapter}{TÀI LIỆU THAM KHẢO}
-% Tài liệu tham khảo: giãn dòng đơn như bảng biểu để danh mục gọn, không dư trang chỉ có vài mục
-\begingroup\setstretch{1}\small
-\bibliographystyle{IEEEtran}
-\bibliography{refs}
+% Tài liệu tham khảo: xếp riêng tiếng Việt, tiếng Anh; ABC theo họ tác giả (sinh bằng tools/make_refs.py)
+\begingroup\setstretch{1}
+\input{refs_formatted}
 \endgroup
 
 % ====================== PHỤ LỤC ======================
